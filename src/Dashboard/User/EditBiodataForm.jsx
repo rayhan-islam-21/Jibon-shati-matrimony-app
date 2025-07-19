@@ -221,7 +221,7 @@ const EditBiodataForm = () => {
         {/* Email & Mobile */}
         <div>
           <label className="block mb-1 font-semibold">Contact Email</label>
-          <input type="email" value={user?.email} readOnly className="input-field bg-gray-100 cursor-not-allowed" />
+          <input type="email"  {...register("email", { required: true })} value={user?.email} readOnly className="input-field bg-gray-100 cursor-not-allowed" />
         </div>
 
         <div>

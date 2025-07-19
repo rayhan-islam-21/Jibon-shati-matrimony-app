@@ -86,7 +86,7 @@ const DashboardLayout = () => {
       </aside>
 
       {/* Main content */}
-      <div className="flex-grow flex flex-col md:ml-64">
+      <div className="flex-grow flex flex-col md:ml-0 justify-center">
         {/* Mobile header with menu button */}
         <header className="bg-white shadow-md p-4 flex items-center md:hidden">
           <button
@@ -100,7 +100,7 @@ const DashboardLayout = () => {
         </header>
 
         {/* Content */}
-        <main className="md:p-6 p-2 md:-ml-44">
+        <main className=" md:p-6 p-3">
           <Outlet />
         </main>
       </div>
