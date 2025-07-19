@@ -64,7 +64,7 @@ const Navbar = () => {
           </NavLink>
           <button
             onClick={handleLogout}
-            className="px-4 py-1 md:py-2 rounded-lg bg-gradient-to-r from-blue-500 to-sky-500 text-white font-semibold shadow-md hover:from-red-600 hover:to-pink-600 transition duration-300"
+            className="px-4 py-1 md:py-2 rounded-lg bg-gradient-to-r from-red-500 to-pink-500 text-white font-semibold shadow-md hover:from-blue-600 hover:to-pink-600 transition duration-300"
           >
             Logout
           </button>
@@ -73,13 +73,7 @@ const Navbar = () => {
         <NavLink
           to="/auth/login"
           onClick={() => setMenuOpen(false)}
-          className={({ isActive }) =>
-            `px-3 py-2 transition-colors duration-200 ${
-              isActive
-                ? "text-purple-600 font-semibold"
-                : "text-gray-700 hover:text-purple-600"
-            }`
-          }
+           className="px-4 py-1 md:py-2 rounded-lg bg-gradient-to-r from-blue-500 to-sky-500 text-white font-semibold shadow-md hover:from-red-600 hover:to-pink-600 transition duration-300"
         >
           Login
         </NavLink>

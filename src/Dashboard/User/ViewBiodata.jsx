@@ -1,0 +1,116 @@
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useState } from "react";
+import useAxiosSecret from "./../../Hooks/useAxiosSecret";
+import toast, { Toaster } from "react-hot-toast";
+
+const ViewBiodata = () => {
+  const axiosSecret = useAxiosSecret();
+  const [showModal, setShowModal] = useState(false);
+
+  // ✅ Fetch Biodata
+  const { data: biodata, isLoading } = useQuery({
+    queryKey: ["biodata"],
+    queryFn: async () => {
+      const res = await axiosSecret.get("/biodatas");
+      return res.data;
+    },
+  });
+
+  const { mutate: requestPremium } = useMutation({
+    mutationFn: async (id) => {
+      return await axiosSecret.post(`/biodatas/premium-request/${id}`);
+    },
+    onSuccess: () => {
+      toast.success("Request sent to admin for approval!");
+      setShowModal(false);
+    },
+  });
+
+  if (isLoading) return <p>Loading biodata...</p>;
+
+  const item = biodata?.[0] 
+  
+  console.log(biodata)// show single biodata (for example)
+
+  return (
+   <div className="max-w-4xl mx-auto py-6 md:p-8 bg-white shadow-lg rounded-3xl mt-12">
+  <Toaster />
+
+  <div className="flex flex-col md:flex-row items-center gap-10">
+    <img
+      src={item.profileImage}
+      alt="Profile"
+      className="w-44 h-44 md:w-52 md:h-52 rounded-full object-cover shadow-lg  border-gradient-to-tr ring-4 ring-purple-500 from-purple-400 via-pink-500 to-red-500"
+    />
+    <div className="text-center md:text-left space-y-3">
+      <h2 className="text-4xl font-extrabold text-gray-900 tracking-wide">{item.name}</h2>
+      <p className="text-xl text-gray-700 font-medium">{item.biodataType} | Age: {item.age}</p>
+      <p className="text-md text-gray-500 italic">Occupation: {item.occupation}</p>
+    </div>
+  </div>
+
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-10 mt-10 text-gray-700 text-base">
+    {[
+      { label: "Date of Birth", value: new Date(item.dob).toLocaleDateString() },
+      { label: "Height", value: item.height },
+      { label: "Weight", value: `${item.weight} kg` },
+      { label: "Race (Skin Color)", value: item.race },
+      { label: "Father's Name", value: item.fatherName },
+      { label: "Mother's Name", value: item.motherName },
+      { label: "Permanent Division", value: item.permanentDivision },
+      { label: "Present Division", value: item.presentDivision },
+      { label: "Expected Partner Age", value: item.expectedPartnerAge },
+      { label: "Expected Partner Height", value: item.expectedPartnerHeight },
+      { label: "Expected Partner Weight", value: item.expectedPartnerWeight },
+      { label: "Mobile Number", value: item.mobileNumber },
+    ].map(({ label, value }) => (
+      <div key={label} className="flex flex-col md:flex-row md:items-center gap-1 md:gap-3">
+        <span className="font-semibold text-gray-800 w-48 md:w-52">{label}:</span>
+        <span className="text-gray-600">{value}</span>
+      </div>
+    ))}
+  </div>
+
+  <div className="text-center mt-12">
+    <button
+      onClick={() => setShowModal(true)}
+      className="inline-block bg-gradient-to-r from-yellow-400 to-yellow-600 text-white font-bold px-8 py-3 rounded-full shadow-lg hover:from-yellow-500 hover:to-yellow-700 focus:outline-none focus:ring-4 focus:ring-yellow-300 transition-transform transform hover:scale-105 active:scale-95 duration-300"
+      aria-label="Make biodata premium"
+    >
+      Make Biodata Premium
+    </button>
+  </div>
+
+  {/* Modal */}
+  {showModal && (
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl p-8 w-full max-w-md shadow-2xl text-center">
+        <h3 className="text-2xl font-extrabold mb-5 text-gray-900">Confirm Premium Request</h3>
+        <p className="text-gray-700 mb-8">
+          Are you sure you want to request to make this biodata premium?
+        </p>
+        <div className="flex justify-center gap-6">
+          <button
+            onClick={() => requestPremium(item._id)}
+            className="bg-green-600 hover:bg-green-700 focus:ring-green-400 focus:ring-4 text-white px-6 py-3 rounded-lg shadow-md font-semibold transition-colors duration-300"
+            aria-label="Confirm premium request"
+          >
+            Yes
+          </button>
+          <button
+            onClick={() => setShowModal(false)}
+            className="bg-red-600 hover:bg-red-700 focus:ring-red-400 focus:ring-4 text-white px-6 py-3 rounded-lg shadow-md font-semibold transition-colors duration-300"
+            aria-label="Cancel premium request"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  )}
+</div>
+
+  );
+};
+
+export default ViewBiodata;

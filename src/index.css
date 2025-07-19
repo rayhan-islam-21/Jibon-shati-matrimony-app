@@ -5,3 +5,7 @@
 *{
      font-family: "Roboto Slab", serif;
 }
+/* Tailwind Custom Class */
+.input-field {
+  @apply w-full border border-gray-300 rounded rounded-sm px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500;
+}

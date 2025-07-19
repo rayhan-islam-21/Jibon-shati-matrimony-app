@@ -2,12 +2,13 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
-import { Link } from "react-router"; // Fixed import
+import { Link, useNavigate } from "react-router"; // Fixed import
 import useAuth from "../../Hooks/useAuth";
 import toast, { Toaster } from "react-hot-toast";
 
 const Register = () => {
-  const { user, signUpwithGoogle, createUserwithEmailPass } =
+  const navigate = useNavigate()
+  const { user, signUpwithGoogle, createUserwithEmailPass,updateUser } =
     useAuth();
   const notify = () => toast.success("Account Created Successfully");
   const {
@@ -20,9 +21,16 @@ const Register = () => {
     createUserwithEmailPass(data.email, data.password)
       .then(() => {
         notify();
+        updateUser(data.name,data.photo)
+        .then(()=>{
+          alert("Profile updated")
+        })
+        .catch(err=>console.log(err))
+       setTimeout(() => {
+         navigate("/")
+       }, 1500);
         console.log(user);
       })
-      .catch((err) => toast.error(err));
   };
 
   const [viewPass, setViewPass] = useState(false);
@@ -32,9 +40,10 @@ const Register = () => {
     signUpwithGoogle()
       .then(() => {
         notify();
+         navigate("/")
         console.log(user);
       })
-      .catch((err) => toast.error(err));
+
   };
 
   const handleViewPass = () => {
@@ -47,9 +56,9 @@ const Register = () => {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100 px-4">
+    <div className="flex justify-center w-[460px] items-center min-h-screen bg-gray-100 px-4">
       <Toaster></Toaster>
-      <div className="bg-white p-8 rounded-2xl shadow-md w-full max-w-md">
+      <div className="bg-white p-6 rounded-2xl shadow-md w-full max-w-md">
         <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
           Create an Account
         </h2>
@@ -131,10 +140,10 @@ const Register = () => {
 
           <div>
             <label className="block text-sm font-medium text-gray-700">
-              Profile Photo
+              Profile Photo Url
             </label>
             <input
-              type="file"
+              type="text"
               {...register("photo")}
               className="w-full mt-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400"
             />
