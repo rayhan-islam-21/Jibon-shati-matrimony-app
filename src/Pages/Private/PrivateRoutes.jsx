@@ -1,21 +1,44 @@
-import React from 'react';
-import { Navigate, useLocation } from 'react-router';
-import useAuth from './../../Hooks/useAuth';
+import React from "react";
+import { Navigate, useLocation } from "react-router";
+import useAuth from "./../../Hooks/useAuth";
+import useAxiosSecret from "../../Hooks/useAxiosSecret";
+import { useQuery } from "@tanstack/react-query";
+import Unauthorized from './Unauthorized';
 
 const PrivateRoutes = ({ children }) => {
   const { user, loading } = useAuth();
   const location = useLocation();
+  const axiosSecure = useAxiosSecret();
 
-  if (loading) {
-    return <div className="flex h-screen items-center justify-center py-10">Loading...</div>;
-  }
+  const { data: users = [], isLoading: isUsersLoading } = useQuery({
+    queryKey: ["users"],
+    queryFn: async () => {
+      const res = await axiosSecure.get("/users");
+      return res.data;
+    },
+    enabled: !!user?.email,
+  });
 
-  if (!user) {
-    // Redirect to login, pass current location in state so we can redirect back after login
+  if (!user?.email) {
     return <Navigate to="/auth/login" replace state={{ from: location }} />;
   }
 
-  // User is authenticated, render the children components
+  if (isUsersLoading) {
+    return (
+      <p className="h-screen flex justify-center items-center">Loading...</p>
+    );
+  }
+
+  const filteredUser = users.find((u) => u.email === user.email);
+
+  if (!filteredUser || filteredUser.role !== "user") {
+    return (
+      <div className="h-screen flex justify-center items-center">
+        <Unauthorized />
+      </div>
+    );
+  }
+
   return children;
 };
 

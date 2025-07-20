@@ -17,6 +17,7 @@ import AllUsers from "../Dashboard/Admin/AllUsers";
 import PrivateRoutes from "../Pages/Private/PrivateRoutes";
 import ManageUsers from "../Dashboard/Admin/ManageUsers";
 import AdminRoute from "../Dashboard/Admin/AdminRoutes";
+import AdminDashboard from "../Dashboard/Admin/AdminDashboard";
 
 const router = createBrowserRouter([
   {
@@ -65,11 +66,24 @@ const router = createBrowserRouter([
         path: "my-contact-request",
         Component: MyContactRequest,
       },
-      {
+     
+    ],
+  },
+  {
+    path:"/admin-dashboard",
+    element:<AdminRoute>
+      <DashboardLayout></DashboardLayout>
+    </AdminRoute>,
+    children:[
+       {
         path: "manage-users",
         element:<AdminRoute><ManageUsers></ManageUsers></AdminRoute>
       },
-    ],
+      {
+        path:"admindashboard",
+        element:<AdminRoute><AdminDashboard></AdminDashboard></AdminRoute>
+      }
+    ]
   },
   {
     path: "/auth",

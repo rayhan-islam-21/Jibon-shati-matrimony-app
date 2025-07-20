@@ -15,7 +15,7 @@ const MainLayouts = () => {
         <Navbar></Navbar>
         {location.pathname === "/" && <Banner></Banner>}
       </header>
-      <main className="mt-16">
+      <main className="p-3">
         <Outlet />
         {location.pathname === "/" && <HowitWorks></HowitWorks>}
       </main>

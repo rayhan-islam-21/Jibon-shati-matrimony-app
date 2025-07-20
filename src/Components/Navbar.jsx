@@ -3,10 +3,13 @@ import { Link, NavLink } from "react-router";
 import { FaHeart, FaBars, FaTimes } from "react-icons/fa";
 import useAuth from "./../Hooks/useAuth";
 import toast from "react-hot-toast";
+import useUserRole from "../Hooks/useUserRole";
 
 const Navbar = () => {
   const { user, logOut, loading } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { role, isLoading: roleLoading } = useUserRole(user?.email);
+  
 
   const handleToggle = () => setMenuOpen(!menuOpen);
 
@@ -49,19 +52,38 @@ const Navbar = () => {
         </div>
       ) : user ? (
         <>
-          <NavLink
-            to="/dashboard"
-            onClick={() => setMenuOpen(false)}
-            className={({ isActive }) =>
-              `px-3 py-2 md:text-lg transition-colors duration-200 ${
-                isActive
-                  ? "text-purple-600 font-semibold"
-                  : "text-gray-700 hover:text-purple-600"
-              }`
-            }
-          >
-            Dashboard
-          </NavLink>
+          {!roleLoading && role === "admin" && (
+            <NavLink
+              to="/admin-dashboard"
+              onClick={() => setMenuOpen(false)}
+              className={({ isActive }) =>
+                `px-3 py-2 md:text-lg transition-colors duration-200 ${
+                  isActive
+                    ? "text-purple-600 font-semibold"
+                    : "text-gray-700 hover:text-purple-600"
+                }`
+              }
+            >
+              Admin Dashboard
+            </NavLink>
+          )}
+
+          {!roleLoading && role === "user" && (
+            <NavLink
+              to="/dashboard"
+              onClick={() => setMenuOpen(false)}
+              className={({ isActive }) =>
+                `px-3 py-2 md:text-lg transition-colors duration-200 ${
+                  isActive
+                    ? "text-purple-600 font-semibold"
+                    : "text-gray-700 hover:text-purple-600"
+                }`
+              }
+            >
+              Dashboard
+            </NavLink>
+          )}
+
           <button
             onClick={handleLogout}
             className="px-4 py-1 md:py-2 rounded-lg bg-gradient-to-r from-red-500 to-pink-500 text-white font-semibold shadow-md hover:from-blue-600 hover:to-pink-600 transition duration-300"
@@ -73,7 +95,7 @@ const Navbar = () => {
         <NavLink
           to="/auth/login"
           onClick={() => setMenuOpen(false)}
-           className="px-4 py-1 md:py-2 rounded-lg bg-gradient-to-r from-blue-500 to-sky-500 text-white font-semibold shadow-md hover:from-red-600 hover:to-pink-600 transition duration-300"
+          className="px-4 py-1 md:py-2 rounded-lg bg-gradient-to-r from-blue-500 to-sky-500 text-white font-semibold shadow-md hover:from-red-600 hover:to-pink-600 transition duration-300"
         >
           Login
         </NavLink>
@@ -82,7 +104,7 @@ const Navbar = () => {
   );
 
   return (
-    <nav className="bg-white shadow-md fixed top-0 left-0 right-0 z-50 font-poppins">
+    <nav className="bg-white shadow-md  z-50 font-poppins">
       <div className="container mx-auto px-4 py-3 flex justify-between items-center">
         {/* Logo and Name */}
         <Link

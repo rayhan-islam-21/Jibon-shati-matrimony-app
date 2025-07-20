@@ -90,13 +90,16 @@ const DashboardLayout = () => {
       >
         <FaHeart /> Favourites Biodata
       </NavLink>
+         <NavLink to="/" className={linkClasses} onClick={handleLinkClick}>
+        <FaHome /> Go Back to Home
+      </NavLink>
     </>
   );
 
   const renderAdminLinks = () => (
     <>
       <NavLink
-        to="admin-dashboard"
+        to="admindashboard"
         className={linkClasses}
         onClick={handleLinkClick}
       >
