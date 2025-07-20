@@ -103,7 +103,7 @@ const DashboardLayout = () => {
         <RiAdminFill /> Admin Dashboard
       </NavLink>
       <NavLink
-        to="all-users"
+        to="manage-users"
         className={linkClasses}
         onClick={handleLinkClick}
       >

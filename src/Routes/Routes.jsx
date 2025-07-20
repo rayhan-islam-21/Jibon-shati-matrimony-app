@@ -15,6 +15,8 @@ import { Component } from "react";
 import MyContactRequest from "../Dashboard/User/MyContactRequest";
 import AllUsers from "../Dashboard/Admin/AllUsers";
 import PrivateRoutes from "../Pages/Private/PrivateRoutes";
+import ManageUsers from "../Dashboard/Admin/ManageUsers";
+import AdminRoute from "../Dashboard/Admin/AdminRoutes";
 
 const router = createBrowserRouter([
   {
@@ -62,6 +64,10 @@ const router = createBrowserRouter([
       {
         path: "my-contact-request",
         Component: MyContactRequest,
+      },
+      {
+        path: "manage-users",
+        element:<AdminRoute><ManageUsers></ManageUsers></AdminRoute>
       },
     ],
   },

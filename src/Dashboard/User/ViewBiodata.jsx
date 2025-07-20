@@ -21,8 +21,8 @@ const ViewBiodata = () => {
   });
 
   const { mutate: requestPremium } = useMutation({
-    mutationFn: async (id) => {
-      return await axiosSecret.post(`/biodatas/premium-request/${id}`);
+    mutationFn: async (email) => {
+      return await axiosSecret.post(`/biodatas/premium-request/${email}`);
     },
     onSuccess: () => {
       toast.success("Request sent to admin for approval!");
@@ -86,7 +86,7 @@ const ViewBiodata = () => {
 
   {/* Modal */}
   {showModal && (
-    <div className="fixed inset-0 bg-black/60 z-50 flex biodatas-center justify-center p-4">
+    <div className="fixed h-screen items-center inset-0 bg-black/60 z-50 flex biodatas-center justify-center p-4">
       <div className="bg-white rounded-2xl p-8 w-full max-w-md shadow-2xl text-center">
         <h3 className="text-2xl font-extrabold mb-5 text-gray-900">Confirm Premium Request</h3>
         <p className="text-gray-700 mb-8">
@@ -94,7 +94,7 @@ const ViewBiodata = () => {
         </p>
         <div className="flex justify-center gap-6">
           <button
-            onClick={() => requestPremium(biodata._id)}
+            onClick={() => requestPremium(biodata.email)}
             className="bg-green-600 hover:bg-green-700 focus:ring-green-400 focus:ring-4 text-white px-6 py-3 rounded-lg shadow-md font-semibold transition-colors duration-300"
             aria-label="Confirm premium request"
           >
