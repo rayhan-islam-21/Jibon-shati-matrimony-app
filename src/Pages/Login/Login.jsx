@@ -1,7 +1,7 @@
 // src/pages/Login.jsx
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router"; // corrected import
+import { Link, useLocation, useNavigate } from "react-router"; // corrected import
 import { FaEye, FaEyeSlash, FaGoogle } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import useAuth from "../../Hooks/useAuth";
@@ -9,7 +9,11 @@ import toast, { Toaster } from "react-hot-toast";
 
 const Login = () => {
   const { user, signInWithEmail, signUpwithGoogle } = useAuth();
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Where to redirect after login
+  const from = location.state?.from?.pathname || "/";
   const notify = () =>
     toast.success("Logged in Successfully", {
       duration: 4000,
@@ -25,9 +29,9 @@ const Login = () => {
     signInWithEmail(data.email, data.password)
       .then(() => {
         notify();
-        navigate("/")
+        navigate(from);
       })
-      .catch((err) => toast.error("Invalid Password or email"));
+      .catch(() => toast.error("Invalid Password or email"));
   };
 
   const [viewPass, setViewPass] = useState(false);
@@ -46,7 +50,7 @@ const Login = () => {
     signUpwithGoogle()
       .then(() => {
         notify();
-        navigate("/")
+        navigate(from);
         console.log(user);
       })
       .catch((err) => toast.error(err));

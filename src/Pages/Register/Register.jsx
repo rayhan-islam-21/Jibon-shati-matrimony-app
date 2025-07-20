@@ -2,12 +2,16 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
-import { Link, useNavigate } from "react-router"; // Fixed import
+import { Link, useLocation, useNavigate } from "react-router"; // Fixed import
 import useAuth from "../../Hooks/useAuth";
 import toast, { Toaster } from "react-hot-toast";
 
 const Register = () => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Where to redirect after login
+  const from = location.state?.from?.pathname || "/";
   const { user, signUpwithGoogle, createUserwithEmailPass,updateUser } =
     useAuth();
   const notify = () => toast.success("Account Created Successfully");
@@ -27,7 +31,7 @@ const Register = () => {
         })
         .catch(err=>console.log(err))
        setTimeout(() => {
-         navigate("/")
+         navigate(from)
        }, 1500);
         console.log(user);
       })
@@ -40,7 +44,7 @@ const Register = () => {
     signUpwithGoogle()
       .then(() => {
         notify();
-         navigate("/")
+         navigate(from)
         console.log(user);
       })
 

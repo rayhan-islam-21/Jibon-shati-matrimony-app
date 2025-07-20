@@ -1,39 +1,136 @@
-import React, { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router';
-import { FaEdit, FaEye, FaEnvelope, FaHeart, FaSignOutAlt, FaBars, FaTimes, FaHome } from 'react-icons/fa';
-import toast, { Toaster } from 'react-hot-toast';
-import useAuth from './../../Hooks/useAuth';
+import React, { useState, useEffect } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router";
+import {
+  FaEdit,
+  FaEye,
+  FaEnvelope,
+  FaHeart,
+  FaSignOutAlt,
+  FaBars,
+  FaTimes,
+  FaHome,
+  FaUsers,
+  FaCheckCircle,
+
+} from "react-icons/fa";
+import { RiAdminFill } from "react-icons/ri";
+import toast, { Toaster } from "react-hot-toast";
+import useAuth from "../../Hooks/useAuth";
+import useAxiosSecret from "../../Hooks/useAxiosSecret";
+import { useQuery } from "@tanstack/react-query";
 
 const DashboardLayout = () => {
   const { user, logOut } = useAuth();
+  const axiosSecure = useAxiosSecret();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const {
+    data: role,
+    isLoading: roleLoading,
+  } = useQuery({
+    queryKey: ["user-role", user?.email],
+    enabled: !!user?.email,
+    queryFn: async () => {
+      const res = await axiosSecure.get(`/users/role/${user.email}`);
+      return res.data.role;
+    },
+    onError: () => {
+      toast.error("Failed to fetch user role");
+    },
+  });
 
   const handleLogout = () => {
     logOut()
       .then(() => {
         toast.success("Logged out successfully");
-        setTimeout(() => {
-            navigate('/');
-        }, 2000);
+        setTimeout(() => navigate("/"), 2000);
       })
       .catch((err) => console.error(err));
   };
 
   const linkClasses = ({ isActive }) =>
     `flex items-center gap-2 px-4 py-3 rounded-lg transition-colors duration-200 ${
-      isActive ? 'bg-purple-600 text-white' : 'text-gray-700 hover:bg-purple-100'
+      isActive
+        ? "bg-purple-600 text-white"
+        : "text-gray-700 hover:bg-purple-100"
     }`;
 
-  // Close sidebar on link click (mobile)
   const handleLinkClick = () => {
     if (sidebarOpen) setSidebarOpen(false);
   };
 
+  const renderUserLinks = () => (
+    <>
+      <NavLink
+        to="edit-biodata"
+        className={linkClasses}
+        onClick={handleLinkClick}
+      >
+        <FaEdit /> Edit Biodata
+      </NavLink>
+      <NavLink
+        to="view-biodata"
+        className={linkClasses}
+        onClick={handleLinkClick}
+      >
+        <FaEye /> View Biodata
+      </NavLink>
+      <NavLink
+        to="my-contact-request"
+        className={linkClasses}
+        onClick={handleLinkClick}
+      >
+        <FaEnvelope /> My Contact Request
+      </NavLink>
+      <NavLink
+        to="favourite-biodata"
+        className={linkClasses}
+        onClick={handleLinkClick}
+      >
+        <FaHeart /> Favourites Biodata
+      </NavLink>
+    </>
+  );
+
+  const renderAdminLinks = () => (
+    <>
+      <NavLink
+        to="admin-dashboard"
+        className={linkClasses}
+        onClick={handleLinkClick}
+      >
+        <RiAdminFill /> Admin Dashboard
+      </NavLink>
+      <NavLink
+        to="all-users"
+        className={linkClasses}
+        onClick={handleLinkClick}
+      >
+        <FaUsers /> Manage Users
+      </NavLink>
+      <NavLink
+        to="admin/approve-premium"
+        className={linkClasses}
+        onClick={handleLinkClick}
+      >
+        <FaCheckCircle /> Approved Premium
+      </NavLink>
+      <NavLink
+        to="admin/approve-requests"
+        className={linkClasses}
+        onClick={handleLinkClick}
+      >
+        <FaCheckCircle /> Approved Contact Request
+      </NavLink>
+      <NavLink to="/" className={linkClasses} onClick={handleLinkClick}>
+        <FaHome /> Go Back to Home
+      </NavLink>
+    </>
+  );
+
   return (
     <div className="min-h-screen flex bg-gray-100">
-
-      {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
@@ -46,32 +143,26 @@ const DashboardLayout = () => {
         className={`
           fixed top-0 left-0 bottom-0 z-30 w-64 bg-white shadow-md p-6 flex flex-col
           transform transition-transform duration-300 ease-in-out
-          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+          ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
           md:translate-x-0 md:static md:flex
         `}
       >
-        <h2 className="text-xl font-bold text-purple-700 mb-8">Dashboard</h2>
-        <Toaster></Toaster>
+        <div className="flex justify-center gap-2">
+          <FaHeart className="text-3xl text-purple-700"></FaHeart>
+          <h2 className="text-xl font-bold text-purple-700 mb-8">Dashboard</h2>
+        </div>
+        <Toaster />
 
         <nav className="flex flex-col gap-3 flex-grow">
-          <NavLink to="edit-biodata" className={linkClasses} onClick={handleLinkClick}>
-            <FaEdit /> Edit Biodata
-          </NavLink>
-
-          <NavLink to="view-biodata" className={linkClasses} onClick={handleLinkClick}>
-            <FaEye /> View Biodata
-          </NavLink>
-
-          <NavLink to="my-contact-request" className={linkClasses} onClick={handleLinkClick}>
-            <FaEnvelope /> My Contact Request
-          </NavLink>
-
-          <NavLink to="favourites" className={linkClasses} onClick={handleLinkClick}>
-            <FaHeart /> Favourites Biodata
-          </NavLink>
-          <NavLink to="/" className={linkClasses} onClick={handleLinkClick}>
-            <FaHome /> Navigate to  Home
-          </NavLink>
+          {roleLoading || role === undefined ? (
+            <div className="flex justify-center py-10">
+              <div className="w-8 h-8 border-4 border-purple-600 border-dashed rounded-full animate-spin"></div>
+            </div>
+          ) : role === "admin" ? (
+            renderAdminLinks()
+          ) : (
+            renderUserLinks()
+          )}
         </nav>
 
         <button
@@ -85,10 +176,10 @@ const DashboardLayout = () => {
         </button>
       </aside>
 
-      {/* Main content */}
-      <div className="flex-grow flex flex-col md:ml-0 justify-center">
-        {/* Mobile header with menu button */}
-        <header className="bg-white shadow-md p-4 flex items-center md:hidden">
+      {/* Main Content */}
+      <div className="flex-grow flex flex-col md:ml-0 ">
+        {/* Mobile Header */}
+        <header className="bg-white shadow-md p-4 flex justify-start items-center md:hidden">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
             className="text-gray-700 focus:outline-none"
@@ -99,9 +190,9 @@ const DashboardLayout = () => {
           <h1 className="ml-4 text-xl font-bold text-purple-700">Dashboard</h1>
         </header>
 
-        {/* Content */}
-        <main className=" md:p-6 p-3">
-          <Outlet />
+        {/* Page Content */}
+        <main className="md:p-6 p-3">
+          <Outlet></Outlet>
         </main>
       </div>
     </div>

@@ -5,11 +5,16 @@ import AuthLayout from "./../Layouts/AuthLayouts/AuthLayout";
 import Login from "../Pages/Login/Login";
 import Register from "../Pages/Register/Register";
 import DashboardLayout from "./../Layouts/DashboardLayout/DashboardLayout";
-import AboutUs from './../Pages/AboutUs/AboutUs';
+import AboutUs from "./../Pages/AboutUs/AboutUs";
 import ContactUs from "../Pages/ContactUS/ContactUs";
 import Biodatas from "../Pages/Biodatas/Biodatas";
-import EditBiodataForm from './../Dashboard/User/EditBiodataForm';
+import EditBiodataForm from "./../Dashboard/User/EditBiodataForm";
 import ViewBiodata from "../Dashboard/User/ViewBiodata";
+import FavouritesBio from "./../Dashboard/User/FavouritesBio";
+import { Component } from "react";
+import MyContactRequest from "../Dashboard/User/MyContactRequest";
+import AllUsers from "../Dashboard/Admin/AllUsers";
+import PrivateRoutes from "../Pages/Private/PrivateRoutes";
 
 const router = createBrowserRouter([
   {
@@ -21,32 +26,44 @@ const router = createBrowserRouter([
         Component: Home,
       },
       {
-        path:"/about",
-        Component:AboutUs
+        path: "/about",
+        Component: AboutUs,
       },
       {
-        path:"/contactus",
-        Component:ContactUs
+        path: "/contactus",
+        Component: ContactUs,
       },
       {
-        path:"/biodatas",
-        Component:Biodatas
-      }
+        path: "/biodatas",
+        Component: Biodatas,
+      },
     ],
   },
   {
     path: "/dashboard",
-    Component: DashboardLayout,
-    children :[
+    element: (
+      <PrivateRoutes>
+        <DashboardLayout></DashboardLayout>
+      </PrivateRoutes>
+    ),
+    children: [
       {
-        path:"edit-biodata",
-        Component:EditBiodataForm
+        path: "edit-biodata",
+        Component: EditBiodataForm,
       },
       {
-        path:"view-biodata",
-        Component:ViewBiodata
-      }
-    ]
+        path: "view-biodata",
+        Component: ViewBiodata,
+      },
+      {
+        path: "favourite-biodata",
+        Component: FavouritesBio,
+      },
+      {
+        path: "my-contact-request",
+        Component: MyContactRequest,
+      },
+    ],
   },
   {
     path: "/auth",
