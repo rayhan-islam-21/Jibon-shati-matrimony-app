@@ -3,118 +3,153 @@ import { useQuery } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { useParams } from "react-router";
 import useAxiosSecret from "../../Hooks/useAxiosSecret";
-import useAuth from "../../Hooks/useAuth";
+// Assuming you have a hook to get logged in user
+import useAuth from "./../../Hooks/useAuth";
+import PaymentSuccess from "../../Components/PaymentSuccess";
 
 const CheckOutPage = () => {
-    const {id} = useParams()
-    const axiosSecure = useAxiosSecret()
-    const {user} = useAuth()
+  const { id } = useParams();
+  const axiosSecure = useAxiosSecret();
+  const { user } = useAuth(); // get logged in user's email
   const stripe = useStripe();
   const elements = useElements();
   const [cardError, setCardError] = useState("");
   const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
 
-  const {isPending,data: biodata =[]} = useQuery({
-    queryKey:['biodata',id],
-    queryFn:async ()=> {
-        const res = await axiosSecure.get(`/biodata/${id}`)
-        return res.data
-    }
-  })
-
-const amount = 50;
-const amountInCents = amount*100;
-
-  console.log(biodata)
-
-  if(isPending){
-    return "Loading.."
-  }
-
- const handleSubmit = async (event) => {
-  event.preventDefault();
-  setCardError("");
-  setSuccess("");
-
-  if (!stripe || !elements) return;
-
-  const card = elements.getElement(CardElement);
-  if (!card) return;
-
-  // Step 1: Create Payment Method
-  const { error, paymentMethod } = await stripe.createPaymentMethod({
-    type: "card",
-    card,
+  const { isPending, data: biodata = {} } = useQuery({
+    queryKey: ["biodata", id],
+    queryFn: async () => {
+      const res = await axiosSecure.get(`/biodata/${id}`);
+      return res.data;
+    },
   });
 
-  if (error) {
-    setCardError(error.message);
-    return;
-  }
+  const amount = 5; // USD
+  const amountInCents = amount * 100;
 
-  // Step 2: Call backend to create Payment Intent
-  try {
-    const res = await axiosSecure.post("/create-payment-intent", {
-      amountInCents,
-      id,
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setCardError("");
+    setSuccess("");
+    setLoading(true);
+
+    if (!stripe || !elements) return;
+
+    const card = elements.getElement(CardElement);
+    if (!card) return;
+
+    const { error, paymentMethod } = await stripe.createPaymentMethod({
+      type: "card",
+      card,
     });
 
-    const clientSecret = res.data.clientSecret;
+    if (error) {
+      setCardError(error.message);
+      setLoading(false);
+      return;
+    }
 
-    // Step 3: Confirm Payment
-    const { paymentIntent, error: confirmError } = await stripe.confirmCardPayment(clientSecret, {
-      payment_method: {
-        card,
-        billing_details: {
-          name: user?.displayName, // You can use user.name if logged in
-          email:user?.email, // You can use user.email if logged in
-        },
-      },
-    });
+    const { data: clientSecretData } = await axiosSecure.post(
+      "/create-payment-intent",
+      {
+        amountInCents,
+        id,
+      }
+    );
+
+    const { paymentIntent, error: confirmError } =
+      await stripe.confirmCardPayment(clientSecretData.clientSecret, {
+        payment_method: paymentMethod.id,
+        receipt_email: user?.email,
+      });
 
     if (confirmError) {
       setCardError(confirmError.message);
     } else if (paymentIntent.status === "succeeded") {
-      setSuccess("✅ Payment successful!");
-      console.log("💳 PaymentIntent:", paymentIntent);
+      setSuccess("Payment successful! Contact request submitted.");
+      await axiosSecure.post("/contact-request", {
+        biodataId: id,
+        userEmail: user?.email,
+        status: "pending",
+      });
+      setIsSuccess(true);
     }
-  } catch (err) {
-    setCardError("Server Error. Try again.");
-    console.error(err);
-  }
-};
+    setLoading(false);
+  };
+
+  if (isPending)
+    return <div className="text-center py-10">Loading biodata...</div>;
+
+  if (isSuccess) {
+  return <PaymentSuccess />;
+}
 
 
   return (
-    <div className="max-w-md mx-auto p-6 mt-10 bg-white rounded-xl shadow-lg">
-      <h2 className="text-2xl font-semibold text-center mb-6">Checkout</h2>
+    <div className="max-w-xl mx-auto p-8 mt-12 mb-16 bg-white rounded-2xl shadow-md border border-gray-200">
+      <h2 className="text-3xl font-bold text-center text-indigo-600 mb-6">
+        Contact Info Request
+      </h2>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="border border-gray-300 rounded-md p-4">
-          <CardElement
-            options={{
-              style: {
-                base: {
-                  fontSize: "16px",
-                  color: "#424770",
-                  "::placeholder": {
-                    color: "#aab7c4",
-                  },
-                },
-                invalid: {
-                  color: "#9e2146",
-                },
-              },
-            }}
+      <p className="text-sm text-gray-600 text-center mb-6">
+        To access{" "}
+        <span className="font-medium text-indigo-600">{biodata?.name}'s</span>{" "}
+        contact info, complete the form and pay <strong>${amount}</strong>.
+      </p>
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Biodata ID
+          </label>
+          <input
+            type="text"
+            value={id}
+            readOnly
+            className="w-full px-4 py-2 border rounded-lg bg-gray-100 text-gray-700 cursor-not-allowed"
           />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Your Email
+          </label>
+          <input
+            type="email"
+            value={user?.email}
+            readOnly
+            className="w-full px-4 py-2 border rounded-lg bg-gray-100 text-gray-700 cursor-not-allowed"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Card Details
+          </label>
+          <div className="p-3 border border-gray-300 rounded-lg bg-white shadow-sm">
+            <CardElement
+              options={{
+                style: {
+                  base: {
+                    fontSize: "16px",
+                    color: "#32325d",
+                    "::placeholder": { color: "#a0aec0" },
+                  },
+                  invalid: { color: "#fa755a" },
+                },
+              }}
+            />
+          </div>
         </div>
 
         <button
           type="submit"
-          disabled={!stripe}
-          className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-md transition duration-200"
+          disabled={!stripe || loading}
+          className="w-full py-2 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition duration-200"
         >
-          Pay {amount}$
+          {loading ? "Processing..." : `Pay $${amount} & Submit Request`}
         </button>
       </form>
 
