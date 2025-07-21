@@ -6,7 +6,11 @@ import useAxiosSecret from "./../../Hooks/useAxiosSecret";
 
 const Biodatas = () => {
   const axiosSecure = useAxiosSecret();
-  const [filters, setFilters] = useState({ age: 60, type: "", division: "" });
+ const [filters, setFilters] = useState({
+  age: 30,
+  biodataType: '',
+  presentDivision: '',
+});
 
   const { data: biodatas = [], isLoading } = useQuery({
     queryKey: ["biodatas", filters],
@@ -49,7 +53,7 @@ const Biodatas = () => {
                     <BiodataCard key={biodata._id} data={biodata} />
                   ))
                 ) : (
-                  <div className="col-span-full text-center text-gray-500">
+                  <div className="col-span-full h-96 flex justify-center items-center  text-red-500 p-3 text-center text-3xl font-bold italic">
                     No biodata found matching your criteria.
                   </div>
                 )}

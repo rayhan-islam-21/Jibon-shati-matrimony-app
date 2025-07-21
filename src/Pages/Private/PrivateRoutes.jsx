@@ -20,7 +20,7 @@ const PrivateRoutes = ({ children }) => {
   });
 
   if (!user?.email) {
-    return <Navigate to="/auth/login" replace state={{ from: location }} />;
+    return <Navigate to="/auth/login" state={{ from: location }} />;
   }
 
   if (isUsersLoading) {

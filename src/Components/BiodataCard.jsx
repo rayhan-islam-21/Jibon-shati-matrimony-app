@@ -26,7 +26,7 @@ const BiodataCard = ({ data }) => {
         </div>
 
         <Link
-          to={`/biodatas/${data.id}`}
+          to={`/biodata/${data._id}`}
           className="inline-block mt-2 text-sm text-white bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-md transition"
         >
           View Profile

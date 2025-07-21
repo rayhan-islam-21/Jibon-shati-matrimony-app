@@ -18,6 +18,7 @@ import PrivateRoutes from "../Pages/Private/PrivateRoutes";
 import ManageUsers from "../Dashboard/Admin/ManageUsers";
 import AdminRoute from "../Dashboard/Admin/AdminRoutes";
 import AdminDashboard from "../Dashboard/Admin/AdminDashboard";
+import BiodataDetails from "../Dashboard/User/DetailsBiodata";
 
 const router = createBrowserRouter([
   {
@@ -39,6 +40,10 @@ const router = createBrowserRouter([
       {
         path: "/biodatas",
         Component: Biodatas,
+      },
+      {
+       path:"/biodata/:id",
+       Component:BiodataDetails
       },
     ],
   },
@@ -66,24 +71,33 @@ const router = createBrowserRouter([
         path: "my-contact-request",
         Component: MyContactRequest,
       },
-     
     ],
   },
   {
-    path:"/admin-dashboard",
-    element:<AdminRoute>
-      <DashboardLayout></DashboardLayout>
-    </AdminRoute>,
-    children:[
-       {
+    path: "/admin-dashboard",
+    element: (
+      <AdminRoute>
+        <DashboardLayout></DashboardLayout>
+      </AdminRoute>
+    ),
+    children: [
+      {
         path: "manage-users",
-        element:<AdminRoute><ManageUsers></ManageUsers></AdminRoute>
+        element: (
+          <AdminRoute>
+            <ManageUsers></ManageUsers>
+          </AdminRoute>
+        ),
       },
       {
-        path:"admindashboard",
-        element:<AdminRoute><AdminDashboard></AdminDashboard></AdminRoute>
-      }
-    ]
+        path: "admindashboard",
+        element: (
+          <AdminRoute>
+            <AdminDashboard></AdminDashboard>
+          </AdminRoute>
+        ),
+      },
+    ],
   },
   {
     path: "/auth",

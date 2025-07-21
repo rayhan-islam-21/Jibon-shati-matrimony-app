@@ -17,11 +17,13 @@ const AdminRoute = ({ children }) => {
     enabled: !!user?.email,
   });
 
+     if (!user?.email) {
+    return <Navigate to="/auth/login" replace />;
+  }
+
   if (isLoading || isUsersLoading) return <p className="h-screen flex justify-center items-center">Loading...</p>;
 
-  if (!user?.email) {
-    return <Navigate to="/login" replace />;
-  }
+ 
 
 
   const filteredUser = users.find(u => u.email === user.email);
@@ -32,6 +34,8 @@ const AdminRoute = ({ children }) => {
         <Unauthorized></Unauthorized>
     </div>;
   }
+
+
 
   return children;
 };
