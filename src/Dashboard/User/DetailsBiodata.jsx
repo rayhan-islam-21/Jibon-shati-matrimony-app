@@ -1,12 +1,17 @@
-import { useParams } from "react-router";
+import { useParams, useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import useAxiosSecret from "../../Hooks/useAxiosSecret";
-import { BadgeCheck, User } from "lucide-react";
+import { BadgeCheck, User, Heart, PhoneCall } from "lucide-react";
+import toast, { Toaster } from "react-hot-toast";
+import useAuth from "../../Hooks/useAuth";
 
 const DetailsBiodata = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const axiosSecure = useAxiosSecret();
+  const { user } = useAuth();
 
+  // Fetch biodata details
   const fetchBiodataById = async (id) => {
     const res = await axiosSecure.get(`biodata/${id}`);
     return res.data;
@@ -23,75 +28,193 @@ const DetailsBiodata = () => {
     enabled: !!id,
   });
 
-  if (isLoading) return <p className="text-center text-lg mt-10">Loading biodata...</p>;
-  if (isError) return <p className="text-center text-red-500 mt-10">Error: {error.message}</p>;
+  // ✅ Fetch current user's favourites to prevent duplicates
+  const { data: favourites = [], refetch: refetchFavourites } = useQuery({
+    queryKey: ["favourites", user?.email],
+    queryFn: async () => {
+      const res = await axiosSecure.get(`/favourites/${user?.email}`);
+      return res.data;
+    },
+    enabled: !!user?.email,
+  });
+
+  if (isLoading)
+    return (
+      <p className="text-center text-lg h-screen justify-center flex items-center">
+        Loading biodata...
+      </p>
+    );
+  if (isError)
+    return (
+      <p className="text-center text-red-500 mt-10">Error: {error.message}</p>
+    );
+
+  const {
+    biodataType,
+    name,
+    profileImage,
+    height,
+    weight,
+    age,
+    occupation,
+    race,
+    fatherName,
+    motherName,
+    permanentDivision,
+    presentDivision,
+    expectedPartnerAge,
+    expectedPartnerHeight,
+    expectedPartnerWeight,
+    dob,
+    phone,
+    email,
+    isPremium,
+    _id,
+  } = biodata;
+
+  const formattedDob = new Date(dob).toLocaleDateString();
+
+  // ✅ Prevent duplicate add
+  const isAlreadyFavourite = favourites?.some(
+    (fav) => fav.biodataId === _id
+  );
+
+  const handleAddToFavourites = async () => {
+    if (isAlreadyFavourite) {
+      toast.error("Already added to Favourites.");
+      return;
+    }
+
+    const favouriteData = {
+      biodataId: _id,
+      name,
+      userEmail: user?.email,
+      occupation,
+      permanentAddress: permanentDivision,
+    };
+
+    try {
+      await axiosSecure.post("/favourites", favouriteData);
+      toast.success("Added to Favourites!");
+      refetchFavourites(); // refresh favourites
+    } catch (err) {
+      toast.error("Failed to add. Try again.");
+    }
+  };
+
+  const handleRequestContact = () => {
+    navigate(`/checkout/${_id}`);
+  };
+
+  const isPremiumUser = user?.role === "premium";
 
   return (
-    <div className="max-w-5xl mx-auto mt-10 p-6 rounded-2xl bg-white shadow-xl border border-gray-200">
+    <div className="max-w-5xl mx-auto mt-10 mb-16 p-6 rounded-3xl bg-white shadow-xl border border-gray-200">
       {/* Header */}
+      <Toaster />
       <div className="flex flex-col md:flex-row items-center gap-8">
         <img
-          src={biodata?.profileImage}
+          src={profileImage}
           alt="Profile"
-          className="w-48 h-48 rounded-full object-cover border-4 border-indigo-400 shadow"
+          className="w-44 h-44 rounded-full object-cover border-4 border-indigo-400 shadow-lg"
         />
         <div>
           <h2 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
-            <User className="text-indigo-600" /> Biodata #{biodata._id?.slice(-5)}
+            <User className="text-indigo-600" />
+            {name || "No Name"}{" "}
+            <span className="text-gray-500 text-xl">#{id.slice(-5)}</span>
           </h2>
-          <p className="text-lg text-gray-600 mt-2">
+          <p className="text-lg text-gray-600 mt-1 flex items-center">
             <BadgeCheck className="inline w-5 h-5 text-green-500 mr-1" />
-            {biodata.biodataType}
+            {biodataType}
           </p>
+          {isPremium && (
+            <p className="text-sm text-yellow-500 font-semibold mt-1">
+              🌟 Premium Member
+            </p>
+          )}
         </div>
       </div>
 
-      {/* Info Section */}
-      <div className="mt-8">
-        <Section title="Personal Information">
-          <Info label="Age" value={biodata.age} />
-          <Info label="Height" value={biodata.height} />
-          <Info label="Weight" value={biodata.weight} />
-          <Info label="Date of Birth" value={biodata.dateOfBirth} />
-          <Info label="Gender" value={biodata.gender} />
-          <Info label="Marital Status" value={biodata.maritalStatus} />
-          <Info label="Nationality" value={biodata.nationality} />
-          <Info label="Religion" value={biodata.religion} />
+      {/* Buttons */}
+      <div className="flex flex-wrap gap-4 mt-6">
+        <button
+          onClick={handleAddToFavourites}
+          className={`flex items-center cursor-pointer gap-2 px-4 py-2 rounded-lg transition ${
+            isAlreadyFavourite
+              ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+              : "bg-pink-100 hover:bg-pink-200 text-pink-700"
+          }`}
+          disabled={isAlreadyFavourite}
+        >
+          <Heart className="w-5 h-5" />
+          {isAlreadyFavourite ? "Already in Favourites" : "Add to Favourites"}
+        </button>
+
+        {!isPremiumUser && (
+          <button
+            onClick={handleRequestContact}
+            className="flex items-center gap-2 cursor-pointer bg-indigo-100 hover:bg-indigo-200 text-indigo-700 px-4 py-2 rounded-lg transition"
+          >
+            <PhoneCall className="w-5 h-5" />
+            Request Contact Info
+          </button>
+        )}
+      </div>
+
+      {/* Info Sections */}
+      <div className="mt-10 space-y-8">
+        <Section title="🧍 Personal Information">
+          <Info label="Age" value={age} />
+          <Info label="Gender" value={biodataType} />
+          <Info label="Height" value={height} />
+          <Info label="Weight" value={weight + " Kg"} />
+          <Info label="Date of Birth" value={formattedDob} />
+          <Info label="Race" value={race} />
+          <Info label="Occupation" value={occupation} />
         </Section>
 
-        <Section title="Family Details">
-          <Info label="Father's Name" value={biodata.fatherName} />
-          <Info label="Mother's Name" value={biodata.motherName} />
-          <Info label="Number of Siblings" value={biodata.siblings} />
+        <Section title="👨‍👩‍👧 Family Information">
+          <Info label="Father's Name" value={fatherName} />
+          <Info label="Mother's Name" value={motherName} />
         </Section>
 
-        <Section title="Location">
-          <Info label="Present Division" value={biodata.presentDivision} />
-          <Info label="Permanent Division" value={biodata.permanentDivision} />
+        <Section title="📍 Location">
+          <Info label="Present Division" value={presentDivision} />
+          <Info label="Permanent Division" value={permanentDivision} />
         </Section>
 
-        <Section title="Education & Career">
-          <Info label="Occupation" value={biodata.occupation} />
-          <Info label="Education" value={biodata.education} />
-          <Info label="Income" value={biodata.monthlyIncome} />
+        <Section title="❤️ Partner Preferences">
+          <Info label="Expected Partner Age" value={expectedPartnerAge} />
+          <Info label="Expected Partner Height" value={expectedPartnerHeight} />
+          <Info
+            label="Expected Partner Weight"
+            value={expectedPartnerWeight + " Kg"}
+          />
         </Section>
 
-        <Section title="Additional Information">
-          <Info label="Hobbies" value={biodata.hobbies} />
-          <Info label="Expectations" value={biodata.partnerExpectation} />
+        <Section title="📞 Contact Info">
+          {isPremiumUser || isPremium ? (
+            <>
+              <Info label="Phone" value={phone} />
+              <Info label="Email" value={email} />
+            </>
+          ) : (
+            <div className="text-center text-sm italic text-red-500">
+              Contact information is only available for premium members.
+            </div>
+          )}
         </Section>
-
-        <div className="mt-10 text-center text-sm italic text-gray-500">
-          Contact information is only available for premium members.
-        </div>
       </div>
     </div>
   );
 };
 
 const Section = ({ title, children }) => (
-  <div className="mb-6">
-    <h3 className="text-xl font-semibold text-indigo-700 border-b pb-1 mb-3">{title}</h3>
+  <div>
+    <h3 className="text-xl font-semibold text-indigo-700 border-b pb-1 mb-4">
+      {title}
+    </h3>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{children}</div>
   </div>
 );

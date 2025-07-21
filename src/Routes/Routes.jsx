@@ -19,6 +19,8 @@ import ManageUsers from "../Dashboard/Admin/ManageUsers";
 import AdminRoute from "../Dashboard/Admin/AdminRoutes";
 import AdminDashboard from "../Dashboard/Admin/AdminDashboard";
 import BiodataDetails from "../Dashboard/User/DetailsBiodata";
+import CheckOutPage from "../Dashboard/User/CheckOutPage";
+import Payment from "../Dashboard/User/Payment/Payment";
 
 const router = createBrowserRouter([
   {
@@ -43,8 +45,12 @@ const router = createBrowserRouter([
       },
       {
        path:"/biodata/:id",
-       Component:BiodataDetails
+       element:<PrivateRoutes><BiodataDetails></BiodataDetails></PrivateRoutes>
       },
+      {
+        path:"/checkout/:id",
+        Component:Payment
+      }
     ],
   },
   {
