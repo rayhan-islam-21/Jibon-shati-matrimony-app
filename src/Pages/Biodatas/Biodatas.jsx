@@ -7,7 +7,7 @@ import useAxiosSecret from "./../../Hooks/useAxiosSecret";
 const Biodatas = () => {
   const axiosSecure = useAxiosSecret();
  const [filters, setFilters] = useState({
-  age: 30,
+  age: 60,
   biodataType: '',
   presentDivision: '',
 });
@@ -21,6 +21,11 @@ const Biodatas = () => {
       return res.data;
     },
   });
+
+  console.log(biodatas.map((b) => b.name));
+
+
+  console.log(biodatas);
 
   return (
     <div className="min-h-screen  py-8 ">

@@ -20,7 +20,6 @@ const ApprovedContactRequest = () => {
     },
   });
 
-  console.log(contactRequests);
 
   const handleApprove = async (id) => {
     try {

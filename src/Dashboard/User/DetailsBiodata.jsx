@@ -4,13 +4,14 @@ import useAxiosSecret from "../../Hooks/useAxiosSecret";
 import { BadgeCheck, User, Heart, PhoneCall } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import useAuth from "../../Hooks/useAuth";
-import { use, useState } from "react";
+import { useEffect, useState } from "react";
 
 const DetailsBiodata = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const axiosSecure = useAxiosSecret();
   const { user } = useAuth();
+  const [isSelf, setIsSelf] = useState(false);
 
   // Fetch biodata details
   const fetchBiodataById = async (id) => {
@@ -18,15 +19,24 @@ const DetailsBiodata = () => {
     return res.data;
   };
 
-  const {data: contact={},isPending} = useQuery({
+  const { data: contact = {}, isPending } = useQuery({
     queryKey: ["contact", id],
     queryFn: async () => {
-      const res = await axiosSecure.get(`/contact-request/${id}`)
+      const res = await axiosSecure.get(`/contact-request/approve/${id}`);
       return res.data;
     },
-  })
+  });
+
+  const { data: contactsRequest = {} } = useQuery({
+    queryKey: ["contact", user?.email],
+    queryFn: async () => {
+      const res = await axiosSecure.get(`/contact-request/${user?.email}`);
+      return res.data;
+    },
+  });
 
   console.log(contact);
+  console.log(contactsRequest);
 
   const {
     data: biodata,
@@ -39,6 +49,12 @@ const DetailsBiodata = () => {
     enabled: !!id,
   });
 
+  useEffect(() => {
+    if (biodata?.email === user?.email) {
+      setIsSelf(true);
+    }
+  }, [biodata, user]);
+
   // ✅ Fetch current user's favourites to prevent duplicates
   const { data: favourites = [], refetch: refetchFavourites } = useQuery({
     queryKey: ["favourites", user?.email],
@@ -48,7 +64,13 @@ const DetailsBiodata = () => {
     },
     enabled: !!user?.email,
   });
-
+  if (isPending) {
+    return (
+      <p className="text-center text-lg h-screen justify-center flex items-center">
+        Loading biodata...
+      </p>
+    );
+  }
   if (isLoading)
     return (
       <p className="text-center text-lg h-screen justify-center flex items-center">
@@ -79,7 +101,6 @@ const DetailsBiodata = () => {
     dob,
     phone,
     email,
-    payment,
     _id,
     isPremium,
   } = biodata;
@@ -88,6 +109,7 @@ const DetailsBiodata = () => {
 
   // ✅ Prevent duplicate add
   const isAlreadyFavourite = favourites?.some((fav) => fav.biodataId === _id);
+  const isPaymentDone = contactsRequest?.some((req) => req.biodataId === _id);
 
   const handleAddToFavourites = async () => {
     if (isAlreadyFavourite) {
@@ -117,7 +139,6 @@ const DetailsBiodata = () => {
   };
 
   const isPremiumUser = user?.role === "premium";
-  const isPaymentDone = payment === "done";
 
   return (
     <div className="max-w-5xl mx-auto mt-10 mb-16 p-6 rounded-3xl bg-white shadow-xl border border-gray-200">
@@ -151,31 +172,37 @@ const DetailsBiodata = () => {
       <div className="flex flex-wrap gap-4 mt-6">
         <button
           onClick={handleAddToFavourites}
-          className={`flex items-center  gap-2 px-4 py-2 rounded-lg transition ${
-            isAlreadyFavourite
+          disabled={isAlreadyFavourite || user?.email === email}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition ${
+            isAlreadyFavourite || user?.email === email
               ? "bg-gray-200 text-gray-500 cursor-not-allowed"
               : "bg-pink-100 hover:bg-pink-200 text-pink-700"
           }`}
-          disabled={isAlreadyFavourite}
         >
           <Heart className="w-5 h-5" />
-          {isAlreadyFavourite ? "Already in Favourites" : "Add to Favourites"}
+          {isAlreadyFavourite || user?.email === email
+            ? user?.email === email
+              ? "Yourself"
+              : "Already in Favourites"
+            : "Add to Favourites"}
         </button>
 
         {!isPremiumUser && (
           <button
             onClick={handleRequestContact}
-            disabled={isPaymentDone}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition
-    ${
-      isPaymentDone
-        ? "bg-gray-200 text-gray-500 cursor-not-allowed"
-        : "bg-indigo-100 hover:bg-indigo-200 text-indigo-700 cursor-pointer"
-    }
-  `}
+            disabled={isPaymentDone || user?.email === email}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition ${
+              isPaymentDone || user?.email === email
+                ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+                : "bg-indigo-100 hover:bg-indigo-200 text-indigo-700"
+            }`}
           >
             <PhoneCall className="w-5 h-5" />
-            {isPaymentDone ? "Contact Requested" : "Request Contact Info"}
+            {isPaymentDone || user?.email === email
+              ? user?.email === email
+                ? "Yourself"
+                : "Contact Requested"
+              : "Request Contact Info"}
           </button>
         )}
       </div>
