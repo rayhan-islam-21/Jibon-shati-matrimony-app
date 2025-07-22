@@ -22,10 +22,8 @@ const Biodatas = () => {
     },
   });
 
-  console.log(biodatas.map((b) => b.name));
 
 
-  console.log(biodatas);
 
   return (
     <div className="min-h-screen  py-8 ">

@@ -22,6 +22,7 @@ import BiodataDetails from "../Dashboard/User/DetailsBiodata";
 import CheckOutPage from "../Dashboard/User/CheckOutPage";
 import Payment from "../Dashboard/User/Payment/Payment";
 import ApprovedContactRequest from "./../Dashboard/Admin/ApprovedContactRequest";
+import ApprovedPremium from './../Dashboard/Admin/ApprovedPremium';
 
 const router = createBrowserRouter([
   {
@@ -116,6 +117,14 @@ const router = createBrowserRouter([
           </AdminRoute>
         ),
       },
+      {
+        path: "approve-premium",
+        element: (
+          <AdminRoute>
+           <ApprovedPremium></ApprovedPremium>
+          </AdminRoute>
+        ),
+      }
     ],
   },
   {

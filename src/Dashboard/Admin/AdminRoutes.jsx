@@ -5,7 +5,7 @@ import useAxiosSecret from "../../Hooks/useAxiosSecret";
 import Unauthorized from './../../Pages/Private/Unauthorized';
 
 const AdminRoute = ({ children }) => {
-  const { user, isLoading } = useAuth();
+  const { user,loading, isLoading } = useAuth();
   const axiosSecure = useAxiosSecret();
 
   const { data: users = [], isLoading: isUsersLoading } = useQuery({
@@ -16,6 +16,11 @@ const AdminRoute = ({ children }) => {
     },
     enabled: !!user?.email,
   });
+
+
+    if (loading) {
+    return <p className="h-screen flex justify-center items-center">Loading...</p>;
+  }
 
      if (!user?.email) {
     return <Navigate to="/auth/login" replace />;

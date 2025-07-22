@@ -19,6 +19,18 @@ const DetailsBiodata = () => {
     return res.data;
   };
 
+    const { data: currentUserBio={}, isLoading } = useQuery({
+    queryKey: ["biodatas", user?.email],
+    queryFn: async () => {
+      const res = await axiosSecure.get(`/biodatas/${user?.email}`);
+      return res.data;
+    },
+  });
+
+   const premiumUser =  currentUserBio?.isPremium;
+   console.log(premiumUser);
+
+
   const { data: contact = {}, isPending } = useQuery({
     queryKey: ["contact", id],
     queryFn: async () => {
@@ -40,7 +52,6 @@ const DetailsBiodata = () => {
 
   const {
     data: biodata,
-    isLoading,
     isError,
     error,
   } = useQuery({
@@ -99,11 +110,13 @@ const DetailsBiodata = () => {
     expectedPartnerHeight,
     expectedPartnerWeight,
     dob,
-    phone,
+   mobileNumber,
     email,
     _id,
     isPremium,
   } = biodata;
+
+  console.log(biodata);
 
   const formattedDob = new Date(dob).toLocaleDateString();
 
@@ -138,7 +151,7 @@ const DetailsBiodata = () => {
     navigate(`/checkout/${_id}`);
   };
 
-  const isPremiumUser = user?.role === "premium";
+  // const isPremiumUser = user?.role === "premium";
 
   return (
     <div className="max-w-5xl mx-auto mt-10 mb-16 p-6 rounded-3xl bg-white shadow-xl border border-gray-200">
@@ -187,7 +200,7 @@ const DetailsBiodata = () => {
             : "Add to Favourites"}
         </button>
 
-        {!isPremiumUser && (
+        {!isPremium && (
           <button
             onClick={handleRequestContact}
             disabled={isPaymentDone || user?.email === email}
@@ -239,9 +252,9 @@ const DetailsBiodata = () => {
         </Section>
 
         <Section title="📞 Contact Info">
-          {isPremiumUser || isPremium ? (
+          {premiumUser ? (
             <>
-              <Info label="Phone" value={phone} />
+              <Info label="Phone" value={mobileNumber} />
               <Info label="Email" value={email} />
             </>
           ) : (

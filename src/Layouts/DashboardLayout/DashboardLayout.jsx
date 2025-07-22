@@ -113,7 +113,7 @@ const DashboardLayout = () => {
         <FaUsers /> Manage Users
       </NavLink>
       <NavLink
-        to="admin/approve-premium"
+        to="approve-premium"
         className={linkClasses}
         onClick={handleLinkClick}
       >

@@ -49,25 +49,6 @@ const AuthProvider = ({ children }) => {
   const unSubscribe = onAuthStateChanged(auth, async (currentUser) => {
     setUser(currentUser);
     setLoading(false);
-
-    if (currentUser) {
-      try {
-        const res = await axiosSecure.get(`/users/${currentUser.email}`);
-        const existingUser = res.data;
-        if (!existingUser) {
-          const newUser = {
-            name: currentUser.displayName,
-            email: currentUser.email,
-            photo: currentUser.photoURL,
-            role: "user",
-          };
-          await axiosSecure.put(`/users/${currentUser.email}`, newUser);
-        }
-
-      } catch (err) {
-        console.error("User save check failed:", err.message);
-      }
-    }
   });
 
   return () => unSubscribe();

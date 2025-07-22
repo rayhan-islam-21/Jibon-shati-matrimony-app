@@ -3,12 +3,18 @@ import { useForm } from "react-hook-form";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { Link, useLocation, useNavigate } from "react-router"; // Fixed import
-import useAuth from "../../Hooks/useAuth";
 import toast, { Toaster } from "react-hot-toast";
+import useAxiosSecret from './../../Hooks/useAxiosSecret';
+import useAuth from './../../Hooks/useAuth';
 
 const Register = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const axiosSecure = useAxiosSecret(); 
+
+
+
+
 
   // Where to redirect after login
   const from = location.state?.from?.pathname || "/";
@@ -21,34 +27,71 @@ const Register = () => {
     formState: { errors },
   } = useForm();
 
-  const onSubmit = (data) => {
-    createUserwithEmailPass(data.email, data.password)
-      .then(() => {
-        notify();
-        updateUser(data.name,data.photo)
-        .then(()=>{
-          alert("Profile updated")
-        })
-        .catch(err=>console.log(err))
-       setTimeout(() => {
-         navigate(from)
-       }, 1500);
-        console.log(user);
-      })
-  };
+  const onSubmit = async (data) => {
+  try {
+    const userCred = await createUserwithEmailPass(data.email, data.password);
+    notify();
+    await updateUser(data.name, data.photo);
+
+    const currentUser = userCred.user;
+    console.log("User created:", currentUser);
+    const res = await axiosSecure.get(`/users/${currentUser.email}`);
+    const existingUser = res.data;
+
+    if (!existingUser) {
+      const newUser = {
+        name: currentUser.displayName,
+        email: currentUser.email,
+        photo: currentUser.photoURL,
+        role: "user",
+      };
+      await axiosSecure.put(`/users/${currentUser.email}`, newUser);
+    }
+
+    toast.success("Profile updated!");
+    setTimeout(() => {
+      navigate(from);
+    }, 1500);
+  } catch (err) {
+    console.error("Registration Error:", err.message);
+    toast.error("Something went wrong!");
+  }
+};
+
 
   const [viewPass, setViewPass] = useState(false);
   const [type, setType] = useState("password");
 
-  const handleGoogleSignup = () => {
-    signUpwithGoogle()
-      .then(() => {
-        notify();
-         navigate(from)
-        console.log(user);
-      })
+const handleGoogleSignup = async () => {
+  try {
+    const result = await signUpwithGoogle();
+    const loggedInUser = result.user;
 
-  };
+    // Notify user
+    notify();
+
+    // Check if user exists in DB
+    const res = await axiosSecure.get(`/users/${loggedInUser.email}`);
+    const existingUser = res.data;
+
+    if (!existingUser) {
+      const newUser = {
+        name: loggedInUser.displayName,
+        email: loggedInUser.email,
+        photo: loggedInUser.photoURL,
+        role: "user",
+      };
+      await axiosSecure.put(`/users/${loggedInUser.email}`, newUser);
+    }
+
+    // Navigate to original page
+    navigate(from);
+  } catch (err) {
+    console.error("Google Signup Error:", err.message);
+    toast.error("Google Signup failed.");
+  }
+};
+
 
   const handleViewPass = () => {
     setViewPass(!viewPass);
