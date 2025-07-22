@@ -120,7 +120,7 @@ const DashboardLayout = () => {
         <FaCheckCircle /> Approved Premium
       </NavLink>
       <NavLink
-        to="admin/approve-requests"
+        to="aprove-contact-request"
         className={linkClasses}
         onClick={handleLinkClick}
       >

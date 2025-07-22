@@ -76,6 +76,10 @@ const CheckOutPage = () => {
           userEmail: user?.email,
           status: "pending",
           paymentId: paymentIntent.id,
+          requestedName:biodata.name,
+          requesterName:user?.displayName,
+          mobile:biodata.mobileNumber,
+          requestedEmail:biodata.email,
         });
 
         if (res.data.insertedId) {
@@ -84,7 +88,7 @@ const CheckOutPage = () => {
             payment: "done",
           })
           if (result.data.modifiedCount > 0) {
-            // toast.success("Biodata payment status updated.");
+            console.log("Biodata payment status updated.");
           }
         }
       } catch (error) {

@@ -21,6 +21,7 @@ import AdminDashboard from "../Dashboard/Admin/AdminDashboard";
 import BiodataDetails from "../Dashboard/User/DetailsBiodata";
 import CheckOutPage from "../Dashboard/User/CheckOutPage";
 import Payment from "../Dashboard/User/Payment/Payment";
+import ApprovedContactRequest from "./../Dashboard/Admin/ApprovedContactRequest";
 
 const router = createBrowserRouter([
   {
@@ -44,13 +45,17 @@ const router = createBrowserRouter([
         Component: Biodatas,
       },
       {
-       path:"/biodata/:id",
-       element:<PrivateRoutes><BiodataDetails></BiodataDetails></PrivateRoutes>
+        path: "/biodata/:id",
+        element: (
+          <PrivateRoutes>
+            <BiodataDetails></BiodataDetails>
+          </PrivateRoutes>
+        ),
       },
       {
-        path:"/checkout/:id",
-        Component:Payment
-      }
+        path: "/checkout/:id",
+        Component: Payment,
+      },
     ],
   },
   {
@@ -100,6 +105,14 @@ const router = createBrowserRouter([
         element: (
           <AdminRoute>
             <AdminDashboard></AdminDashboard>
+          </AdminRoute>
+        ),
+      },
+      {
+        path: "aprove-contact-request",
+        element: (
+          <AdminRoute>
+            <ApprovedContactRequest></ApprovedContactRequest>
           </AdminRoute>
         ),
       },

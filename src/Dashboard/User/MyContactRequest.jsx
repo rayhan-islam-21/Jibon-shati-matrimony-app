@@ -1,11 +1,17 @@
-import React from "react";
+import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import useAxiosSecret from "./../../Hooks/useAxiosSecret";
 import useAuth from "./../../Hooks/useAuth";
+import toast, { Toaster } from "react-hot-toast";
 
 const MyContactRequest = () => {
   const axiosSecure = useAxiosSecret();
   const { user } = useAuth();
+
+  const [showModal, setShowModal] = useState(false);
+  const [selectedId, setSelectedId] = useState(null);
+  const [selectedBiodataId, setSelectedBiodataId] = useState(null);
+
 
   const {
     data: contactRequests = [],
@@ -19,31 +25,48 @@ const MyContactRequest = () => {
     },
   });
 
-  const { data: biodatas = [] } = useQuery({
-    queryKey: ["biodatas"],
-    queryFn: async () => {
-      const res = await axiosSecure.get("/biodatas");
-      return res.data;
-    },
-  });
+  console.log(contactRequests);
 
-  if (isPending)
+// const { data: biodatas = [] } = useQuery({
+//      queryKey: ["biodatas"],
+//    queryFn: async () => {
+//      const res = await axiosSecure.get(`/biodata/${selectedBiodataId}`);
+//      return res.data;
+//     },
+//   });
+
+//   console.log(biodatas);
+
+
+  const handleOpenModal = (id, biodataId) => {
+  setSelectedId(id);
+  setSelectedBiodataId(biodataId);
+  setShowModal(true);
+};
+
+
+ const handleConfirmDelete = async () => {
+  if (selectedId && selectedBiodataId) {
+    await axiosSecure.delete(`/contact-request/${selectedId}`);
+    await axiosSecure.patch(`/biodata/${selectedBiodataId}`, {
+      payment: "not-paid",
+    });
+    refetch();
+    setShowModal(false);
+    setSelectedId(null);
+    setSelectedBiodataId(null);
+    toast.success("Contact request deleted successfully");
+  }
+};
+
+
+  if (isPending) {
     return <div className="text-center mt-10 text-xl">Loading...</div>;
-
-  const getBiodataById = (id) => biodatas.find((b) => b._id === id);
-
-  const handleDelete = async (id) => {
-    const confirm = window.confirm(
-      "Are you sure you want to delete this request?"
-    );
-    if (confirm) {
-      await axiosSecure.delete(`/contact-request/${id}`);
-      refetch();
-    }
-  };
+  }
 
   return (
     <div className="md:p-6 p-3 bg-white rounded-lg shadow-md">
+        <Toaster></Toaster>
       <h2 className="text-2xl font-bold text-purple-600 mb-4">
         My Contact Requests
       </h2>
@@ -62,13 +85,13 @@ const MyContactRequest = () => {
           </thead>
           <tbody className="text-sm text-gray-700">
             {contactRequests.map((request) => {
-              const biodata = getBiodataById(request.biodataId);
+            //   let biodata = getBiodataById(request.biodataId);
               return (
                 <tr
                   key={request._id}
                   className="hover:bg-gray-50 border-t border-gray-100"
                 >
-                  <td className="px-4 py-3">{biodata?.name || "N/A"}</td>
+                  <td className="px-4 py-3">{request?.requestedName || "N/A"}</td>
                   <td className="px-4 py-3">{request.biodataId}</td>
                   <td className="px-4 py-3">
                     <span
@@ -83,21 +106,21 @@ const MyContactRequest = () => {
                   </td>
                   <td className="px-4 py-3">
                     {request.status === "approved"
-                      ? biodata?.mobile || "N/A"
+                      ? request?.mobile || "N/A"
                       : "--"}
                   </td>
                   <td className="px-4 py-3">
                     {request.status === "approved"
-                      ? biodata?.email || "N/A"
+                      ? request?.requestedEmail || "N/A"
                       : "--"}
                   </td>
                   <td className="px-4 py-3">
-                    <button
-                      onClick={() => handleDelete(request._id)}
-                      className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-md transition"
-                    >
-                      Delete
-                    </button>
+                 <button
+  onClick={() => handleOpenModal(request._id, request.biodataId)}
+  className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-md transition"
+>
+  Delete
+</button>
                   </td>
                 </tr>
               );
@@ -111,6 +134,34 @@ const MyContactRequest = () => {
           </div>
         )}
       </div>
+
+      {/* Modal */}
+      {showModal && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 shadow-xl w-full max-w-md">
+            <h3 className="text-lg font-semibold mb-4 text-gray-800">
+              Confirm Deletion
+            </h3>
+            <p className="text-gray-600 mb-6">
+              Are you sure you want to delete this contact request?
+            </p>
+            <div className="flex justify-end gap-4">
+              <button
+                onClick={() => setShowModal(false)}
+                className="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirmDelete}
+                className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded"
+              >
+                Yes, Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

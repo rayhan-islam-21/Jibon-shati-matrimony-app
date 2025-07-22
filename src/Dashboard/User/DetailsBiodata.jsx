@@ -4,7 +4,7 @@ import useAxiosSecret from "../../Hooks/useAxiosSecret";
 import { BadgeCheck, User, Heart, PhoneCall } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import useAuth from "../../Hooks/useAuth";
-import { useState } from "react";
+import { use, useState } from "react";
 
 const DetailsBiodata = () => {
   const { id } = useParams();
@@ -17,6 +17,16 @@ const DetailsBiodata = () => {
     const res = await axiosSecure.get(`biodata/${id}`);
     return res.data;
   };
+
+  const {data: contact={},isPending} = useQuery({
+    queryKey: ["contact", id],
+    queryFn: async () => {
+      const res = await axiosSecure.get(`/contact-request/${id}`)
+      return res.data;
+    },
+  })
+
+  console.log(contact);
 
   const {
     data: biodata,
