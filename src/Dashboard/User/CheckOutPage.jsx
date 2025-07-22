@@ -1,16 +1,17 @@
 import { CardElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { useQuery } from "@tanstack/react-query";
-import React, { useState } from "react";
-import { useParams } from "react-router";
+import React, { use, useState } from "react";
+import { useNavigate, useParams } from "react-router";
 import useAxiosSecret from "../../Hooks/useAxiosSecret";
-// Assuming you have a hook to get logged in user
 import useAuth from "./../../Hooks/useAuth";
 import PaymentSuccess from "../../Components/PaymentSuccess";
+import toast, { Toaster } from "react-hot-toast";
 
 const CheckOutPage = () => {
   const { id } = useParams();
   const axiosSecure = useAxiosSecret();
-  const { user } = useAuth(); // get logged in user's email
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const stripe = useStripe();
   const elements = useElements();
   const [cardError, setCardError] = useState("");
@@ -69,12 +70,33 @@ const CheckOutPage = () => {
       setCardError(confirmError.message);
     } else if (paymentIntent.status === "succeeded") {
       setSuccess("Payment successful! Contact request submitted.");
-      await axiosSecure.post("/contact-request", {
-        biodataId: id,
-        userEmail: user?.email,
-        status: "pending",
-      });
-      setIsSuccess(true);
+      try {
+        const res = await axiosSecure.post("/contact-request", {
+          biodataId: id,
+          userEmail: user?.email,
+          status: "pending",
+          paymentId: paymentIntent.id,
+        });
+
+        if (res.data.insertedId) {
+          toast.success("Contact request submitted successfully!");
+          const result = await axiosSecure.patch(`/biodata/${id}`, {
+            payment: "done",
+          })
+          if (result.data.modifiedCount > 0) {
+            // toast.success("Biodata payment status updated.");
+          }
+        }
+      } catch (error) {
+        if (error.response && error.response.status === 409) {
+          toast.error("You already requested contact info for this biodata.");
+        } else {
+          toast.error("Something went wrong. Try again later.");
+        }
+      }
+  setTimeout(() => {
+          setIsSuccess(true);
+  }, 2000);
     }
     setLoading(false);
   };
@@ -83,16 +105,15 @@ const CheckOutPage = () => {
     return <div className="text-center py-10">Loading biodata...</div>;
 
   if (isSuccess) {
-  return <PaymentSuccess />;
-}
-
+    return <PaymentSuccess />;
+  }
 
   return (
     <div className="max-w-xl mx-auto p-8 mt-12 mb-16 bg-white rounded-2xl shadow-md border border-gray-200">
       <h2 className="text-3xl font-bold text-center text-indigo-600 mb-6">
         Contact Info Request
       </h2>
-
+      <Toaster></Toaster>
       <p className="text-sm text-gray-600 text-center mb-6">
         To access{" "}
         <span className="font-medium text-indigo-600">{biodata?.name}'s</span>{" "}

@@ -4,6 +4,7 @@ import useAxiosSecret from "../../Hooks/useAxiosSecret";
 import { BadgeCheck, User, Heart, PhoneCall } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import useAuth from "../../Hooks/useAuth";
+import { useState } from "react";
 
 const DetailsBiodata = () => {
   const { id } = useParams();
@@ -68,16 +69,15 @@ const DetailsBiodata = () => {
     dob,
     phone,
     email,
-    isPremium,
+    payment,
     _id,
+    isPremium,
   } = biodata;
 
   const formattedDob = new Date(dob).toLocaleDateString();
 
   // ✅ Prevent duplicate add
-  const isAlreadyFavourite = favourites?.some(
-    (fav) => fav.biodataId === _id
-  );
+  const isAlreadyFavourite = favourites?.some((fav) => fav.biodataId === _id);
 
   const handleAddToFavourites = async () => {
     if (isAlreadyFavourite) {
@@ -107,6 +107,7 @@ const DetailsBiodata = () => {
   };
 
   const isPremiumUser = user?.role === "premium";
+  const isPaymentDone = payment === "done";
 
   return (
     <div className="max-w-5xl mx-auto mt-10 mb-16 p-6 rounded-3xl bg-white shadow-xl border border-gray-200">
@@ -140,7 +141,7 @@ const DetailsBiodata = () => {
       <div className="flex flex-wrap gap-4 mt-6">
         <button
           onClick={handleAddToFavourites}
-          className={`flex items-center cursor-pointer gap-2 px-4 py-2 rounded-lg transition ${
+          className={`flex items-center  gap-2 px-4 py-2 rounded-lg transition ${
             isAlreadyFavourite
               ? "bg-gray-200 text-gray-500 cursor-not-allowed"
               : "bg-pink-100 hover:bg-pink-200 text-pink-700"
@@ -154,10 +155,17 @@ const DetailsBiodata = () => {
         {!isPremiumUser && (
           <button
             onClick={handleRequestContact}
-            className="flex items-center gap-2 cursor-pointer bg-indigo-100 hover:bg-indigo-200 text-indigo-700 px-4 py-2 rounded-lg transition"
+            disabled={isPaymentDone}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition
+    ${
+      isPaymentDone
+        ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+        : "bg-indigo-100 hover:bg-indigo-200 text-indigo-700 cursor-pointer"
+    }
+  `}
           >
             <PhoneCall className="w-5 h-5" />
-            Request Contact Info
+            {isPaymentDone ? "Contact Requested" : "Request Contact Info"}
           </button>
         )}
       </div>

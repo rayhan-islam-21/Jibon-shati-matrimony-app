@@ -43,31 +43,31 @@ const FavouritesBio = () => {
   if (isLoading) return <p className="text-center mt-5 text-lg">Loading...</p>;
 
   return (
-    <div className="p-4 max-w-6xl mx-auto">
-      <h2 className="text-3xl font-bold mb-6 text-center text-gray-800">My Favourites Biodata</h2>
+    <div className="md:p-6 p-3 bg-white rounded-lg shadow-md">
+      <h2 className="text-2xl font-bold text-purple-600 mb-4">My Favourites Biodata</h2>
 
-      <div className="overflow-x-auto shadow rounded-lg border border-gray-200">
-        <table className="min-w-full divide-y divide-gray-200 bg-white">
-          <thead className="bg-gray-50 text-gray-700">
+      <div className="overflow-x-auto">
+        <table className="min-w-full border border-gray-200 rounded-xl overflow-hidden">
+          <thead className="bg-purple-100 text-purple-800">
             <tr>
-              <th className="px-6 py-3 text-left text-sm font-medium">Name</th>
-              <th className="px-6 py-3 text-left text-sm font-medium">Biodata ID</th>
-              <th className="px-6 py-3 text-left text-sm font-medium">Permanent Address</th>
-              <th className="px-6 py-3 text-left text-sm font-medium">Occupation</th>
-              <th className="px-6 py-3 text-center text-sm font-medium">Action</th>
+              <th className="px-4 py-3 text-left font-semibold">Name</th>
+              <th className="px-4 py-3 text-left font-semibold">Biodata ID</th>
+              <th className="px-4 py-3 text-left font-semibold">Permanent Address</th>
+              <th className="px-4 py-3 text-left font-semibold">Occupation</th>
+              <th className="px-6 py-3 text-left font-semibold">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="text-sm text-gray-700">
             {favourites.map((bio) => (
-              <tr key={bio._id} className="hover:bg-gray-50">
-                <td className="px-6 py-4">{bio.name}</td>
-                <td className="px-6 py-4">{bio.biodataId}</td>
-                <td className="px-6 py-4">{bio.permanentAddress}</td>
-                <td className="px-6 py-4">{bio.occupation}</td>
-                <td className="px-6 py-4 text-center">
+              <tr key={bio._id}  className="hover:bg-gray-50 border-t border-gray-100">
+                <td className="px-4 py-3">{bio.name}</td>
+                <td className="px-4 py-3">{bio.biodataId}</td>
+                <td className="px-4 py-3">{bio.permanentAddress}</td>
+                <td className="px-4 py-3">{bio.occupation}</td>
+                <td className="px-6 py-4">
                   <button
                     onClick={() => handleDelete(bio)}
-                    className="bg-red-500 hover:bg-red-600 text-white px-4 py-1 rounded transition"
+                     className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-md transition"
                   >
                     Delete
                   </button>
