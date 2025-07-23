@@ -11,7 +11,6 @@ import {
   FaHome,
   FaUsers,
   FaCheckCircle,
-
 } from "react-icons/fa";
 import { RiAdminFill } from "react-icons/ri";
 import toast, { Toaster } from "react-hot-toast";
@@ -25,10 +24,7 @@ const DashboardLayout = () => {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const {
-    data: role,
-    isLoading: roleLoading,
-  } = useQuery({
+  const { data: role, isLoading: roleLoading } = useQuery({
     queryKey: ["user-role", user?.email],
     enabled: !!user?.email,
     queryFn: async () => {
@@ -90,7 +86,7 @@ const DashboardLayout = () => {
       >
         <FaHeart /> Favourites Biodata
       </NavLink>
-         <NavLink to="/" className={linkClasses} onClick={handleLinkClick}>
+      <NavLink to="/" className={linkClasses} onClick={handleLinkClick}>
         <FaHome /> Go Back to Home
       </NavLink>
     </>
@@ -154,7 +150,6 @@ const DashboardLayout = () => {
           <FaHeart className="text-3xl text-purple-700"></FaHeart>
           <h2 className="text-xl font-bold text-purple-700 mb-8">Dashboard</h2>
         </div>
-        <Toaster />
 
         <nav className="flex flex-col gap-3 flex-grow">
           {roleLoading || role === undefined ? (
@@ -195,6 +190,7 @@ const DashboardLayout = () => {
 
         {/* Page Content */}
         <main className="md:p-6 p-3">
+          <Toaster />
           <Outlet></Outlet>
         </main>
       </div>

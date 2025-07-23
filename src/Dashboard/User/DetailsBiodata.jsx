@@ -4,22 +4,20 @@ import useAxiosSecret from "../../Hooks/useAxiosSecret";
 import { BadgeCheck, User, Heart, PhoneCall } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import useAuth from "../../Hooks/useAuth";
-import { useEffect, useState } from "react";
 
 const DetailsBiodata = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const axiosSecure = useAxiosSecret();
   const { user } = useAuth();
-  const [isSelf, setIsSelf] = useState(false);
 
   // Fetch biodata details
-  const fetchBiodataById = async (id) => {
-    const res = await axiosSecure.get(`biodata/${id}`);
-    return res.data;
-  };
+  // const fetchBiodataById = async (id) => {
 
-    const { data: currentUserBio={}, isLoading } = useQuery({
+  //   return res.data;
+  // };
+
+  const { data: currentUserBio = {}, isLoading } = useQuery({
     queryKey: ["biodatas", user?.email],
     queryFn: async () => {
       const res = await axiosSecure.get(`/biodatas/${user?.email}`);
@@ -27,9 +25,8 @@ const DetailsBiodata = () => {
     },
   });
 
-   const premiumUser =  currentUserBio?.isPremium;
-   console.log(premiumUser);
-
+  const premiumUser = currentUserBio?.isPremium;
+  console.log(premiumUser);
 
   const { data: contact = {}, isPending } = useQuery({
     queryKey: ["contact", id],
@@ -39,7 +36,7 @@ const DetailsBiodata = () => {
     },
   });
 
-  const { data: contactsRequest = {} } = useQuery({
+  const { data: contactsRequest = [] } = useQuery({
     queryKey: ["contact", user?.email],
     queryFn: async () => {
       const res = await axiosSecure.get(`/contact-request/${user?.email}`);
@@ -51,20 +48,16 @@ const DetailsBiodata = () => {
   console.log(contactsRequest);
 
   const {
-    data: biodata,
+    data: biodata = {},
     isError,
     error,
   } = useQuery({
     queryKey: ["biodata", id],
-    queryFn: () => fetchBiodataById(id),
-    enabled: !!id,
+    queryFn: async () => {
+      const res = await axiosSecure.get(`biodata/${id}`);
+      return res.data;
+    },
   });
-
-  useEffect(() => {
-    if (biodata?.email === user?.email) {
-      setIsSelf(true);
-    }
-  }, [biodata, user]);
 
   // ✅ Fetch current user's favourites to prevent duplicates
   const { data: favourites = [], refetch: refetchFavourites } = useQuery({
@@ -94,7 +87,6 @@ const DetailsBiodata = () => {
     );
 
   const {
-    biodataType,
     name,
     profileImage,
     height,
@@ -110,7 +102,7 @@ const DetailsBiodata = () => {
     expectedPartnerHeight,
     expectedPartnerWeight,
     dob,
-   mobileNumber,
+    mobileNumber,
     email,
     _id,
     isPremium,
@@ -123,6 +115,7 @@ const DetailsBiodata = () => {
   // ✅ Prevent duplicate add
   const isAlreadyFavourite = favourites?.some((fav) => fav.biodataId === _id);
   const isPaymentDone = contactsRequest?.some((req) => req.biodataId === _id);
+  console.log(isPaymentDone);
 
   const handleAddToFavourites = async () => {
     if (isAlreadyFavourite) {
@@ -171,7 +164,7 @@ const DetailsBiodata = () => {
           </h2>
           <p className="text-lg text-gray-600 mt-1 flex items-center">
             <BadgeCheck className="inline w-5 h-5 text-green-500 mr-1" />
-            {biodataType}
+            {biodata?.biodataType}
           </p>
           {isPremium && (
             <p className="text-sm text-yellow-500 font-semibold mt-1">
@@ -200,31 +193,29 @@ const DetailsBiodata = () => {
             : "Add to Favourites"}
         </button>
 
-        {!isPremium && (
-          <button
-            onClick={handleRequestContact}
-            disabled={isPaymentDone || user?.email === email}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition ${
-              isPaymentDone || user?.email === email
-                ? "bg-gray-200 text-gray-500 cursor-not-allowed"
-                : "bg-indigo-100 hover:bg-indigo-200 text-indigo-700"
-            }`}
-          >
-            <PhoneCall className="w-5 h-5" />
-            {isPaymentDone || user?.email === email
-              ? user?.email === email
-                ? "Yourself"
-                : "Contact Requested"
-              : "Request Contact Info"}
-          </button>
-        )}
+        <button
+          onClick={handleRequestContact}
+          disabled={isPaymentDone || user?.email === email}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition ${
+            isPaymentDone || user?.email === email
+              ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+              : "bg-indigo-100 hover:bg-indigo-200 text-indigo-700"
+          }`}
+        >
+          <PhoneCall className="w-5 h-5" />
+          {user?.email === email
+            ? "Yourself"
+            : isPaymentDone
+            ? "Contact Requested"
+            : "Request Contact Info"}
+        </button>
       </div>
 
       {/* Info Sections */}
       <div className="mt-10 space-y-8">
         <Section title="🧍 Personal Information">
           <Info label="Age" value={age} />
-          <Info label="Gender" value={biodataType} />
+          <Info label="Gender" value={biodata?.biodataType} />
           <Info label="Height" value={height} />
           <Info label="Weight" value={weight + " Kg"} />
           <Info label="Date of Birth" value={formattedDob} />

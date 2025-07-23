@@ -13,7 +13,6 @@ import ViewBiodata from "../Dashboard/User/ViewBiodata";
 import FavouritesBio from "./../Dashboard/User/FavouritesBio";
 import { Component } from "react";
 import MyContactRequest from "../Dashboard/User/MyContactRequest";
-import AllUsers from "../Dashboard/Admin/AllUsers";
 import PrivateRoutes from "../Pages/Private/PrivateRoutes";
 import ManageUsers from "../Dashboard/Admin/ManageUsers";
 import AdminRoute from "../Dashboard/Admin/AdminRoutes";

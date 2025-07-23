@@ -15,9 +15,7 @@ const Login = () => {
   // Where to redirect after login
   const from = location.state?.from?.pathname || "/";
   const notify = () =>
-    toast.success("Logged in Successfully", {
-      duration: 4000,
-    });
+    toast.success("Logged in Successfully");
 
   const {
     register,
@@ -29,7 +27,9 @@ const Login = () => {
     signInWithEmail(data.email, data.password)
       .then(() => {
         notify();
-        navigate(from);
+       setTimeout(() => {
+         navigate(from);
+       }, 1500);
       })
       .catch(() => toast.error("Invalid Password or email"));
   };
@@ -50,7 +50,9 @@ const Login = () => {
     signUpwithGoogle()
       .then(() => {
         notify();
-        navigate(from);
+        setTimeout(() => {
+          navigate(from);
+        }, 1500);
         console.log(user);
       })
       .catch((err) => toast.error(err));

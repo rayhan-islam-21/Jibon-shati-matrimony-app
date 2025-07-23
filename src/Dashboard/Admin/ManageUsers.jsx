@@ -1,28 +1,36 @@
+import React, { useState } from "react";
+import useAxiosSecure from "../../Hooks/useAxiosSecret";
 import { useQuery } from "@tanstack/react-query";
-import useAxiosSecret from "../../Hooks/useAxiosSecret";
-import toast from "react-hot-toast";
-import { useState } from "react";
+import { toast } from "react-hot-toast";
+import useAuth from "../../Hooks/useAuth";
+import { FaUserShield, FaUserTimes, FaSearch, FaStar } from "react-icons/fa";
 
 const AllUsers = () => {
-  const axiosSecure = useAxiosSecret();
+  const axiosSecure = useAxiosSecure();
+  const { user: currentUser } = useAuth();
+  const [searchText, setSearchText] = useState("");
+  const [query, setQuery] = useState("");
 
-  // States for modals
-  const [confirmUserEmail, setConfirmUserEmail] = useState(null); // for promote
-  const [confirmDemoteEmail, setConfirmDemoteEmail] = useState(null); // for demote
-
+  // Fetch users filtered by search query
   const {
     data: users = [],
-    isLoading,
-    isError,
     refetch,
+    isLoading,
   } = useQuery({
-    queryKey: ["users"],
+    queryKey: ["all-users", query],
     queryFn: async () => {
-      const res = await axiosSecure.get(`/users`);
+      const res = await axiosSecure.get(`/users?search=${query}`);
       return res.data;
     },
-    keepPreviousData: true,
-    enabled: true,
+  });
+
+  // Fetch premium requests
+  const { data: premiumRequests = [],refetch:premiumFetch } = useQuery({
+    queryKey: ["premium-requests"],
+    queryFn: async () => {
+      const res = await axiosSecure.get("/premium-request");
+      return res.data;
+    },
   });
 
   // Promote user to admin
@@ -30,144 +38,186 @@ const AllUsers = () => {
     try {
       const res = await axiosSecure.patch(`/users/promote/${email}`);
       if (res.data.modifiedCount > 0) {
-        toast.success("User promoted to admin!");
+        toast.success("User promoted to admin");
         refetch();
       }
-    } catch (err) {
-      console.error("Promotion failed:", err);
-      toast.error("Failed to promote user.");
-    } finally {
-      setConfirmUserEmail(null); // close modal
+    } catch {
+      toast.error("Failed to make admin");
     }
   };
 
   // Demote admin to user
   const cancelAdmin = async (email) => {
     try {
-      // Assuming your backend expects role update on this endpoint
-      const res = await axiosSecure.patch(`/users/demote/${email}`, { role: "user" });
+      const res = await axiosSecure.patch(`/users/demote/${email}`);
       if (res.data.modifiedCount > 0) {
-        toast.success("Admin role canceled. User is now a regular user.");
+        toast.success("Admin role removed");
         refetch();
       }
-    } catch (err) {
-      console.error("Demotion failed:", err);
-      toast.error("Failed to cancel admin role.");
-    } finally {
-      setConfirmDemoteEmail(null); // close modal
+    } catch {
+      toast.error("Failed to remove admin");
+    }
+  };
+  console.log(users);
+
+  const approvedPremium = async (email) => {
+    const res = await axiosSecure.patch(`/premium-request/${email}`, {
+      status: "approved",
+    })
+    if (res.data.modifiedCount > 0) {
+      toast.success("Premium request approved");
+      premiumFetch();
+    } else {
+      toast.error("Failed to approve premium request");
+    }
+  }
+
+  // Promote user to premium
+  const makePremium = async (id,email) => {
+    try {
+      const res = await axiosSecure.patch(`/biodatas/make-premium/${id}`);
+      if (res.data.modifiedCount > 0) {
+        approvedPremium(email)
+        premiumFetch();
+      }
+    } catch (error) {
+      console.error("Error making premium:", error);
+      toast.error("Failed to make premium");
     }
   };
 
-  if (isLoading)
-    return (
-      <p className="h-screen flex justify-center items-center">Loading users...</p>
-    );
-
-  if (isError) return <p>Failed to load users.</p>;
+  const handleSearch = () => setQuery(searchText.trim());
 
   return (
-    <div className="p-4">
-      <h2 className="text-2xl font-semibold mb-4">All Users</h2>
+    <div className="p-6 max-w-6xl mx-auto">
+      <h2 className="text-2xl font-bold text-purple-600 mb-4 flex items-center gap-2">
+        <FaUserShield />
+        All Users
+      </h2>
 
-      <table className="table-auto w-full border">
-        <thead>
-          <tr className="bg-gray-100 text-left">
-            <th className="p-2 border">Name</th>
-            <th className="p-2 border">Email</th>
-            <th className="p-2 border">Role</th>
-            <th className="p-2 border">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.length === 0 ? (
+      {/* Search input and button */}
+      <div className="flex flex-col sm:flex-row items-center gap-3 mb-6">
+        <div className="relative w-full sm:w-96">
+          <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+            <FaSearch />
+          </span>
+          <input
+            type="text"
+            placeholder="Search by name or email"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition duration-150"
+          />
+        </div>
+        <button
+          onClick={handleSearch}
+          className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition"
+        >
+          <FaSearch />
+          Search
+        </button>
+      </div>
+
+      {/* Users Table */}
+      <div className="overflow-x-auto">
+        <table className="min-w-full border border-gray-200 rounded-xl overflow-hidden">
+          <thead className="bg-purple-100 text-purple-800">
             <tr>
-              <td colSpan="4" className="text-center p-4">
-                No users found.
-              </td>
+              <th className="px-4 py-3 text-left font-semibold">#</th>
+              <th className="px-4 py-3 text-left font-semibold">Name</th>
+              <th className="px-4 py-3 text-left font-semibold">Email</th>
+              <th className="px-4 py-3 text-left font-semibold">Role</th>
+              <th className="px-4 py-3 text-left font-semibold">Actions</th>
             </tr>
-          ) : (
-            users.map((user) => (
-              <tr key={user._id} className="hover:bg-gray-50">
-                <td className="p-2 border">{user.name || "N/A"}</td>
-                <td className="p-2 border">{user.email}</td>
-                <td className="p-2 border capitalize">{user.role || "user"}</td>
-                <td className="p-2 border space-x-2">
-                  {user.role !== "admin" ? (
-                    <button
-                      onClick={() => setConfirmUserEmail(user.email)} // open promote modal
-                      className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded"
-                    >
-                      Make Admin
-                    </button>
-                  ) : (
-                    <>
-                      <span className="text-green-600 font-semibold mr-2">Admin</span>
-                      <button
-                        onClick={() => setConfirmDemoteEmail(user.email)} // open demote modal
-                        className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded"
-                      >
-                        Cancel Admin
-                      </button>
-                    </>
-                  )}
+          </thead>
+          <tbody className="text-sm text-gray-700">
+            {isLoading ? (
+              <tr className="hover:bg-gray-50 border-t border-gray-100">
+                <td colSpan="5" className="px-4 py-3 text-center">
+                  Loading users...
                 </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            ) : users.length === 0 ? (
+              <tr>
+                <td colSpan="5" className="text-center py-6 text-gray-500">
+                  No users found.
+                </td>
+              </tr>
+            ) : (
+              users.slice().reverse().map((user, index) => {
+                const isCurrentUser = currentUser?.email === user.email;
+                const isAdmin = user.role === "admin";
 
-      {/* Promote Confirmation Modal */}
-      {confirmUserEmail && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/30 z-50">
-          <div className="bg-white p-6 rounded shadow-lg w-80">
-            <h3 className="text-lg font-semibold mb-4">Confirm Promotion</h3>
-            <p className="mb-6">
-              Are you sure you want to promote <strong>{confirmUserEmail}</strong> to admin?
-            </p>
-            <div className="flex justify-end space-x-4">
-              <button
-                onClick={() => setConfirmUserEmail(null)}
-                className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => makeAdmin(confirmUserEmail)}
-                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-              >
-                Confirm
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                const userHasPendingPremiumRequest = premiumRequests.some(
+                  (p) => p.email === user.email && p.status === "pending"
+                );
+                console.log(userHasPendingPremiumRequest);
+                const userIsPremium =
+                  user.role === "premium" ||
+                  premiumRequests.some(
+                    (p) => p.email === user.email && p.status === "approved"
+                  );
 
-      {/* Demote Confirmation Modal */}
-      {confirmDemoteEmail && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/30 z-50">
-          <div className="bg-white p-6 rounded shadow-lg w-80">
-            <h3 className="text-lg font-semibold mb-4">Confirm Demotion</h3>
-            <p className="mb-6">
-              Are you sure you want to remove admin role from <strong>{confirmDemoteEmail}</strong>?
-            </p>
-            <div className="flex justify-end space-x-4">
-              <button
-                onClick={() => setConfirmDemoteEmail(null)}
-                className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => cancelAdmin(confirmDemoteEmail)}
-                className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
-              >
-                Confirm
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                const disableButton = isCurrentUser;
+
+                return (
+                  <tr
+                    key={user._id}
+                    className="hover:bg-gray-50 border-t border-gray-100"
+                  >
+                    <td className="px-4 py-3">{index + 1}</td>
+                    <td className="px-4 py-3">{user.name || "N/A"}</td>
+                    <td className="px-4 py-3">{user.email}</td>
+                    <td className="px-4 py-3 capitalize">
+                      {user.role || "user"}
+                    </td>
+                    <td className="px-4 py-3 flex flex-wrap gap-2">
+                      {!isAdmin ? (
+                        <button
+                          onClick={() => makeAdmin(user.email)}
+                          disabled={disableButton}
+                          className="bg-green-500 text-white px-3 py-3 rounded cursor-pointer flex items-center gap-1 hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <FaUserShield /> Make Admin
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => cancelAdmin(user.email)}
+                          disabled={disableButton}
+                          className="bg-red-600 text-white px-3 py-3 cursor-pointer rounded flex items-center gap-1 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <FaUserTimes /> Cancel Admin
+                        </button>
+                      )}
+
+                      {userHasPendingPremiumRequest && !userIsPremium && (
+                        <button
+                          onClick={() => {
+                            const matchingRequest = premiumRequests.find(
+                              (p) =>
+                                p.email === user.email && p.status === "pending"
+                            );
+                            console.log(matchingRequest.biodataId);
+                            if (matchingRequest?.biodataId) {
+                              makePremium(matchingRequest.biodataId,matchingRequest.email);
+                            } else {
+                              toast.error("Biodata ID not found");
+                            }
+                          }}
+                          disabled={disableButton}
+                          className="bg-yellow-500 text-white px-3 py-3 cursor-pointer rounded flex items-center gap-1 hover:bg-yellow-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <FaStar /> Make Premium
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };

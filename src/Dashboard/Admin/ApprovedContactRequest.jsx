@@ -6,7 +6,7 @@ import useAuth from "../../Hooks/useAuth";
 
 const ApprovedContactRequest = () => {
   const axiosSecure = useAxiosSecret();
-  const {user}= useAuth();
+  const { user } = useAuth();
 
   const {
     data: contactRequests = [],
@@ -19,7 +19,6 @@ const ApprovedContactRequest = () => {
       return res.data;
     },
   });
-
 
   const handleApprove = async (id) => {
     try {
@@ -47,47 +46,58 @@ const ApprovedContactRequest = () => {
           <table className="min-w-full border border-gray-200 rounded-xl overflow-hidden">
             <thead className="bg-purple-100 text-purple-800">
               <tr>
-                <th className="px-4 py-3 text-left font-semibold">Requester Name</th>
+                <th className="px-4 py-3 text-left font-semibold">
+                  Requester Name
+                </th>
                 <th className="px-4 py-3 text-left font-semibold">Email</th>
-                <th className="px-4 py-3 text-left font-semibold">Biodata ID</th>
+                <th className="px-4 py-3 text-left font-semibold">
+                  Biodata ID
+                </th>
                 <th className="px-4 py-3 text-left font-semibold">Status</th>
                 <th className="px-4 py-3 text-left font-semibold">Action</th>
               </tr>
             </thead>
             <tbody className="text-sm text-gray-700">
-              {contactRequests.map((request) => (
-                <tr
-                  key={request._id}
-                  className="hover:bg-gray-50 border-t border-gray-100"
-                >
-                  <td className="px-4 py-3">{request.requesterName || "N/A"}</td>
-                  <td className="px-4 py-3">{request.userEmail || "N/A"}</td>
-                  <td className="px-4 py-3">{request.biodataId}</td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${
-                        request.status === "approved"
-                          ? "bg-green-100 text-green-700"
-                          : "bg-yellow-100 text-yellow-800"
-                      }`}
-                    >
-                      {request.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    {request.status === "pending" ? (
-                      <button
-                        onClick={() => handleApprove(request._id)}
-                        className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-md transition"
+              {contactRequests
+                .slice()
+                .reverse()
+                .map((request) => (
+                  <tr
+                    key={request._id}
+                    className="hover:bg-gray-50 border-t border-gray-100"
+                  >
+                    <td className="px-4 py-3">
+                      {request.requesterName || "N/A"}
+                    </td>
+                    <td className="px-4 py-3">{request.userEmail || "N/A"}</td>
+                    <td className="px-4 py-3">{request.biodataId}</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${
+                          request.status === "approved"
+                            ? "bg-green-100 text-green-700"
+                            : "bg-yellow-100 text-yellow-800"
+                        }`}
                       >
-                        Approve
-                      </button>
-                    ) : (
-                      <span className="text-green-600 font-medium">Approved</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
+                        {request.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      {request.status === "pending" ? (
+                        <button
+                          onClick={() => handleApprove(request._id)}
+                          className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-md transition"
+                        >
+                          Approve
+                        </button>
+                      ) : (
+                        <span className="text-green-600 font-medium">
+                          Approved
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
 

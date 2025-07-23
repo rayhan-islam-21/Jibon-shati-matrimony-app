@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import useAxiosSecret from "./../../Hooks/useAxiosSecret";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
-import useAuth from './../../Hooks/useAuth';
+import useAuth from "./../../Hooks/useAuth";
 
 const ApprovedPremium = () => {
   const axiosSecure = useAxiosSecret();
@@ -12,18 +12,24 @@ const ApprovedPremium = () => {
   const [showModal, setShowModal] = useState(false);
   const [selectedBiodata, setSelectedBiodata] = useState(null);
 
-  const { data: premiumBio = [], isLoading, error } = useQuery({
+  const {
+    data: premiumBio = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["approved-premium"],
     queryFn: async () => {
       const res = await axiosSecure.get("/premium-request");
       return res.data;
-    }
+    },
   });
 
   // ✅ Mutation: Make biodata premium
   const makePremiumMutation = useMutation({
     mutationFn: async (biodataId) => {
-      const res = await axiosSecure.patch(`/biodatas/make-premium/${biodataId}`);
+      const res = await axiosSecure.patch(
+        `/biodatas/make-premium/${biodataId}`
+      );
       return res.data;
     },
   });
@@ -59,11 +65,16 @@ const ApprovedPremium = () => {
   };
 
   if (isLoading) return <p className="text-center py-10">Loading...</p>;
-  if (error) return <p className="text-center text-red-500 py-10">Error loading data.</p>;
+  if (error)
+    return (
+      <p className="text-center text-red-500 py-10">Error loading data.</p>
+    );
 
   return (
     <div className="md:p-6 p-3 bg-white rounded-lg shadow-md">
-      <h2 className="text-2xl font-bold text-purple-600 mb-4">Premium Approval Requests</h2>
+      <h2 className="text-2xl font-bold text-purple-600 mb-4">
+        Premium Approval Requests
+      </h2>
       <div className="overflow-x-auto">
         <table className="min-w-full border border-gray-200 rounded-xl overflow-hidden">
           <thead className="bg-purple-100 text-purple-800">
@@ -82,18 +93,27 @@ const ApprovedPremium = () => {
                 </td>
               </tr>
             ) : (
-              premiumBio.map((bio) => (
-                <tr key={bio._id} className="hover:bg-gray-50 border-t border-gray-100">
+              premiumBio.slice().reverse().map((bio) => (
+                <tr
+                  key={bio._id}
+                  className="hover:bg-gray-50 border-t border-gray-100"
+                >
                   <td className="px-4 py-3">{bio.name}</td>
                   <td className="px-4 py-3">{bio.email}</td>
                   <td className="px-4 py-3">{bio.biodataId}</td>
                   <td className="px-4 py-3">
-                    <button
-                      onClick={() => openModal(bio)}
-                      className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
-                    >
-                      Make Premium
-                    </button>
+                    {bio.status === "approved" ? (
+                      <button className="bg-blue-200 text-blue-800 px-4 py-2 rounded cursor-pointer font-semibold">
+                        Premium User
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => openModal(bio)}
+                        className="bg-green-500 text-white px-4 py-2 cursor-pointer rounded hover:bg-green-600"
+                      >
+                        Make Premium
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))
@@ -104,11 +124,15 @@ const ApprovedPremium = () => {
 
       {/* Modal */}
       {showModal && selectedBiodata && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/20 backdrop-blur-xs bg-opacity-40 z-50">
+        <div className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-xs bg-opacity-40 z-50">
           <div className="bg-white p-6 rounded-lg shadow-md max-w-sm w-full">
-            <h3 className="text-xl font-semibold mb-4">Confirm Premium Access</h3>
+            <h3 className="text-xl font-semibold mb-4">
+              Confirm Premium Access
+            </h3>
             <p className="mb-4">
-              Are you sure you want to make <span className="font-bold">{selectedBiodata.name}</span>’s biodata premium?
+              Are you sure you want to make{" "}
+              <span className="font-bold">{selectedBiodata.name}</span>’s
+              biodata premium?
             </p>
             <div className="flex justify-end gap-3">
               <button

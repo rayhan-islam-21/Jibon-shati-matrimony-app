@@ -85,7 +85,9 @@ const handleGoogleSignup = async () => {
     }
 
     // Navigate to original page
-    navigate(from);
+    setTimeout(() => {
+      navigate(from);
+    }, 1500);
   } catch (err) {
     console.error("Google Signup Error:", err.message);
     toast.error("Google Signup failed.");
@@ -103,8 +105,8 @@ const handleGoogleSignup = async () => {
   };
 
   return (
-    <div className="flex justify-center w-[460px] items-center min-h-screen bg-gray-100 px-4">
-      <Toaster></Toaster>
+    <div className="flex justify-center w-[460px] items-center min-h-screen  px-4">
+      <Toaster />
       <div className="bg-white p-6 rounded-2xl shadow-md w-full max-w-md">
         <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
           Create an Account

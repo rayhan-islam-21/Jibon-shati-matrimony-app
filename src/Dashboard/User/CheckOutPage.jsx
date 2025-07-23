@@ -84,12 +84,6 @@ const CheckOutPage = () => {
 
         if (res.data.insertedId) {
           toast.success("Contact request submitted successfully!");
-          const result = await axiosSecure.patch(`/biodata/${id}`, {
-            payment: "done",
-          })
-          if (result.data.modifiedCount > 0) {
-            console.log("Biodata payment status updated.");
-          }
         }
       } catch (error) {
         if (error.response && error.response.status === 409) {
