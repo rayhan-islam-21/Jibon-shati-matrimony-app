@@ -11,12 +11,6 @@ const DetailsBiodata = () => {
   const axiosSecure = useAxiosSecret();
   const { user } = useAuth();
 
-  // Fetch biodata details
-  // const fetchBiodataById = async (id) => {
-
-  //   return res.data;
-  // };
-
   const { data: currentUserBio = {}, isLoading } = useQuery({
     queryKey: ["biodatas", user?.email],
     queryFn: async () => {
@@ -28,7 +22,7 @@ const DetailsBiodata = () => {
   const premiumUser = currentUserBio?.isPremium;
   console.log(premiumUser);
 
-  const { data: contact = {}, isPending } = useQuery({
+  const { data: contact = {}, isPending:isContactpending } = useQuery({
     queryKey: ["contact", id],
     queryFn: async () => {
       const res = await axiosSecure.get(`/contact-request/approve/${id}`);
@@ -44,13 +38,12 @@ const DetailsBiodata = () => {
     },
   });
 
-  console.log(contact);
-  console.log(contactsRequest);
 
   const {
     data: biodata = {},
     isError,
     error,
+    isPending
   } = useQuery({
     queryKey: ["biodata", id],
     queryFn: async () => {
@@ -69,6 +62,13 @@ const DetailsBiodata = () => {
     enabled: !!user?.email,
   });
   if (isPending) {
+    return (
+      <p className="text-center text-lg h-screen justify-center flex items-center">
+        Loading biodata...
+      </p>
+    );
+  }
+  if (isContactpending) {
     return (
       <p className="text-center text-lg h-screen justify-center flex items-center">
         Loading biodata...
@@ -106,6 +106,7 @@ const DetailsBiodata = () => {
     email,
     _id,
     isPremium,
+    biodataId
   } = biodata;
 
   console.log(biodata);
@@ -113,7 +114,7 @@ const DetailsBiodata = () => {
   const formattedDob = new Date(dob).toLocaleDateString();
 
   // ✅ Prevent duplicate add
-  const isAlreadyFavourite = favourites?.some((fav) => fav.biodataId === _id);
+  const isAlreadyFavourite = favourites?.some((fav) => fav.biodataId === biodataId);
   const isPaymentDone = contactsRequest?.some((req) => req.biodataId === _id);
   console.log(isPaymentDone);
 
@@ -124,7 +125,7 @@ const DetailsBiodata = () => {
     }
 
     const favouriteData = {
-      biodataId: _id,
+      biodataId: biodataId,
       name,
       userEmail: user?.email,
       occupation,

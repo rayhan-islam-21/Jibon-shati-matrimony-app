@@ -21,7 +21,9 @@ import BiodataDetails from "../Dashboard/User/DetailsBiodata";
 import CheckOutPage from "../Dashboard/User/CheckOutPage";
 import Payment from "../Dashboard/User/Payment/Payment";
 import ApprovedContactRequest from "./../Dashboard/Admin/ApprovedContactRequest";
-import ApprovedPremium from './../Dashboard/Admin/ApprovedPremium';
+import ApprovedPremium from "./../Dashboard/Admin/ApprovedPremium";
+import WelcomeAdmin from "../Dashboard/Admin/WelcomeAdmin";
+import WelcomeUser from "../Dashboard/User/WelcomeUser";
 
 const router = createBrowserRouter([
   {
@@ -66,6 +68,14 @@ const router = createBrowserRouter([
       </PrivateRoutes>
     ),
     children: [
+        {
+        index: true, // ✅ default route when path is /admin-dashboard
+        element: (
+         <PrivateRoutes>
+          <WelcomeUser></WelcomeUser>
+         </PrivateRoutes>
+        ),
+      },
       {
         path: "edit-biodata",
         Component: EditBiodataForm,
@@ -92,6 +102,14 @@ const router = createBrowserRouter([
       </AdminRoute>
     ),
     children: [
+      {
+        index: true, // ✅ default route when path is /admin-dashboard
+        element: (
+          <AdminRoute>
+            <WelcomeAdmin /> {/* or <AdminDashboard /> */}
+          </AdminRoute>
+        ),
+      },
       {
         path: "manage-users",
         element: (
@@ -120,10 +138,10 @@ const router = createBrowserRouter([
         path: "approve-premium",
         element: (
           <AdminRoute>
-           <ApprovedPremium></ApprovedPremium>
+            <ApprovedPremium></ApprovedPremium>
           </AdminRoute>
         ),
-      }
+      },
     ],
   },
   {

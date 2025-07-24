@@ -1,11 +1,31 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
-import useAxiosSecret from './../../Hooks/useAxiosSecret';
+import useAxiosSecret from "./../../Hooks/useAxiosSecret";
+import { User, DollarSign, Users, ShieldCheck } from "lucide-react";
+import { FaUserShield,FaFemale } from "react-icons/fa";
+
+const StatCard = ({ title, value, icon: Icon, color }) => (
+  <div
+    className={`p-6 rounded-2xl shadow-lg bg-gradient-to-br ${color} text-white flex items-center gap-4 transition-all hover:scale-[1.02]`}
+  >
+    <div className="p-3 bg-white/20 rounded-full">
+      <Icon size={32} />
+    </div>
+    <div>
+      <h4 className="text-sm font-semibold">{title}</h4>
+      <p className="text-3xl font-bold">{value}</p>
+    </div>
+  </div>
+);
 
 const AdminDashboard = () => {
   const axiosSecure = useAxiosSecret();
 
-  const { data: stats = {}, isLoading, error } = useQuery({
+  const {
+    data: stats = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["admin-dashboard-stats"],
     queryFn: async () => {
       const res = await axiosSecure.get("/biodatas");
@@ -13,50 +33,64 @@ const AdminDashboard = () => {
     },
   });
 
-
-  const maleBiodata = stats.filter(bio => bio.biodataType === "Male").length;
-  const femaleBiodata = stats.filter(bio => bio.biodataType === "Female").length;
-  const premiumBiodata = stats.filter(bio => bio.isPremium === true).length;
-
-  const {data:contactreq ={}} = useQuery({
+  const { data: contactreq = [] } = useQuery({
     queryKey: ["total-revenue"],
     queryFn: async () => {
       const res = await axiosSecure.get("contact-request");
       return res.data;
     },
-  })
-
-  const request = contactreq.filter(req=> req.paymentId );
-  const totalRevenue = request.length * 5
-
+  });
 
   if (isLoading) return <div className="text-center mt-10">Loading...</div>;
-  if (error) return <div className="text-center mt-10 text-red-500">Error loading stats</div>;
+  if (error)
+    return (
+      <div className="text-center mt-10 text-red-500">Error loading stats</div>
+    );
+
+  const maleBiodata = stats.filter((bio) => bio.biodataType === "Male").length;
+  const femaleBiodata = stats.filter(
+    (bio) => bio.biodataType === "Female"
+  ).length;
+  const premiumBiodata = stats.filter((bio) => bio.isPremium === true).length;
+  const totalRevenue = contactreq.filter((req) => req.paymentId).length * 5;
 
   return (
-    <div className="p-5">
-      <h2 className="text-2xl font-bold text-purple-600 mb-6">Admin Dashboard</h2>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white shadow-md rounded-2xl p-6">
-          <h3 className="text-lg font-semibold text-gray-700">Total Biodatas</h3>
-          <p className="text-3xl text-indigo-600 font-bold">{stats.length || 0}</p>
-        </div>
-        <div className="bg-white shadow-md rounded-2xl p-6">
-          <h3 className="text-lg font-semibold text-gray-700">Male Biodatas</h3>
-          <p className="text-3xl text-blue-500 font-bold">{maleBiodata || 0}</p>
-        </div>
-        <div className="bg-white shadow-md rounded-2xl p-6">
-          <h3 className="text-lg font-semibold text-gray-700">Female Biodatas</h3>
-          <p className="text-3xl text-pink-500 font-bold">{femaleBiodata || 0}</p>
-        </div>
-        <div className="bg-white shadow-md rounded-2xl p-6">
-          <h3 className="text-lg font-semibold text-gray-700">Premium Biodatas</h3>
-          <p className="text-3xl text-yellow-500 font-bold">{premiumBiodata || 0}</p>
-        </div>
-        <div className="bg-white shadow-md rounded-2xl p-6">
-          <h3 className="text-lg font-semibold text-gray-700">Total Revenue</h3>
-          <p className="text-3xl text-green-600 font-bold">${totalRevenue?.toFixed(2) || "0.00"}</p>
-        </div>
+    <div className="p-6">
+      <h2 className="text-3xl font-bold text-purple-700 flex items-center gap-1  mb-8">
+        <FaUserShield className="text-5xl"></FaUserShield> Admin Dashboard
+      </h2>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <StatCard
+          title="Total Biodatas"
+          value={stats.length || 0}
+          icon={Users}
+          color="from-purple-500 to-purple-700"
+        />
+        <StatCard
+          title="Male Biodatas"
+          value={maleBiodata}
+          icon={User}
+          color="from-blue-500 to-blue-700"
+        />
+        <StatCard
+          title="Female Biodatas"
+          value={femaleBiodata}
+          icon={FaFemale}
+          color="from-pink-500 to-pink-700"
+        />
+        <StatCard
+          title="Premium Biodatas"
+          value={premiumBiodata}
+          icon={ShieldCheck}
+          color="from-yellow-500 to-yellow-700"
+        />
+        <StatCard
+          title="Total Revenue"
+          value={`$${totalRevenue.toFixed(2)}`}
+          icon={DollarSign}
+          color="from-green-500 to-green-700"
+        />
       </div>
     </div>
   );

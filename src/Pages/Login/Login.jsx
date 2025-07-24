@@ -6,16 +6,18 @@ import { FaEye, FaEyeSlash, FaGoogle } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import useAuth from "../../Hooks/useAuth";
 import toast, { Toaster } from "react-hot-toast";
+import { useQuery } from "@tanstack/react-query";
+import useAxiosSecret from "../../Hooks/useAxiosSecret";
 
 const Login = () => {
   const { user, signInWithEmail, signUpwithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const axiosSecure = useAxiosSecret();
 
   // Where to redirect after login
   const from = location.state?.from?.pathname || "/";
-  const notify = () =>
-    toast.success("Logged in Successfully");
+  const notify = () => toast.success("Logged in Successfully");
 
   const {
     register,
@@ -25,11 +27,25 @@ const Login = () => {
 
   const onSubmit = (data) => {
     signInWithEmail(data.email, data.password)
-      .then(() => {
+      .then(async (result) => {
         notify();
-       setTimeout(() => {
-         navigate(from);
-       }, 1500);
+        const loggedUser = result.user;
+
+        try {
+          const res = await axiosSecure.get(`/users/${loggedUser.email}`);
+          const role = res.data?.role;
+
+          setTimeout(() => {
+            if (role === "admin") {
+              navigate("/admin-dashboard");
+            } else {
+              navigate(from);
+            }
+          }, 1000);
+        } catch (error) {
+          console.error("Failed to fetch user role", error);
+          toast.error("Something went wrong");
+        }
       })
       .catch(() => toast.error("Invalid Password or email"));
   };
@@ -48,14 +64,27 @@ const Login = () => {
 
   const handleGoogleLogin = () => {
     signUpwithGoogle()
-      .then(() => {
+      .then(async (result) => {
         notify();
-        setTimeout(() => {
-          navigate(from);
-        }, 1500);
-        console.log(user);
+        const loggedUser = result.user;
+
+        try {
+          const res = await axiosSecure.get(`/users/${loggedUser.email}`);
+          const role = res.data?.role;
+
+          setTimeout(() => {
+            if (role === "admin") {
+              navigate("/admin-dashboard");
+            } else {
+              navigate(from);
+            }
+          }, 1000);
+        } catch (error) {
+          console.error("Failed to fetch user role", error);
+          toast.error("Something went wrong");
+        }
       })
-      .catch((err) => toast.error(err));
+      .catch(() => toast.error("Invalid Password or email"));
   };
 
   return (

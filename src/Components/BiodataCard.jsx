@@ -10,13 +10,13 @@ const BiodataCard = ({ data }) => {
       />
       <div className="p-4 space-y-2">
         <div className="text-sm text-gray-600">
-          <span className="font-semibold">ID:</span> {data._id}
+          <span className="font-semibold">Biodata Id:</span> {data.biodataId}
         </div>
         <div className="text-sm text-gray-600">
           <span className="font-semibold">Type:</span> {data.biodataType}
         </div>
         <div className="text-sm text-gray-600">
-          <span className="font-semibold">Division:</span> {data.presentDivision}
+          <span className="font-semibold"> Parmanent Division:</span> {data.permanentDivision}
         </div>
         <div className="text-sm text-gray-600">
           <span className="font-semibold">Age:</span> {data.age}

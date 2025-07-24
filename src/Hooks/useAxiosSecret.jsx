@@ -3,7 +3,7 @@ import React from "react";
 
 const useAxiosSecret = () => {
   const axiosSecret = axios.create({
-    baseURL: "http://localhost:4000"
+    baseURL: "http://localhost:4000/"
   });
   return axiosSecret;
 };

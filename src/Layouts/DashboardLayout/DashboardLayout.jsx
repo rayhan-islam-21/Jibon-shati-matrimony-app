@@ -40,7 +40,6 @@ const DashboardLayout = () => {
     logOut()
       .then(() => {
         toast.success("Logged out successfully");
-        setTimeout(() => navigate("/"), 2000);
       })
       .catch((err) => console.error(err));
   };
@@ -120,7 +119,7 @@ const DashboardLayout = () => {
         className={linkClasses}
         onClick={handleLinkClick}
       >
-        <FaCheckCircle /> Approved Contact Request
+        <FaCheckCircle size={21} /> Approved Contact Request
       </NavLink>
       <NavLink to="/" className={linkClasses} onClick={handleLinkClick}>
         <FaHome /> Go Back to Home
