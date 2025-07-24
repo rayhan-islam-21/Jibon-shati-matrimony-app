@@ -198,6 +198,8 @@ const AllUsers = () => {
                                 p.email === user.email && p.status === "pending"
                             );
                             console.log(matchingRequest.biodataId);
+                            console.log(matchingRequest.email);
+
                             if (matchingRequest?.biodataId) {
                               makePremium(matchingRequest.biodataId,matchingRequest.email);
                             } else {

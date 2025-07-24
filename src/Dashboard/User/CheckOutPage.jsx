@@ -1,7 +1,7 @@
 import { CardElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { useQuery } from "@tanstack/react-query";
-import React, { use, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import React, { useState } from "react";
+import { useParams } from "react-router";
 import useAxiosSecret from "../../Hooks/useAxiosSecret";
 import useAuth from "./../../Hooks/useAuth";
 import PaymentSuccess from "../../Components/PaymentSuccess";
@@ -10,7 +10,6 @@ import toast, { Toaster } from "react-hot-toast";
 const CheckOutPage = () => {
   const { id } = useParams();
   const axiosSecure = useAxiosSecret();
-  const navigate = useNavigate();
   const { user } = useAuth();
   const stripe = useStripe();
   const elements = useElements();
@@ -27,7 +26,7 @@ const CheckOutPage = () => {
     },
   });
 
-  const amount = 5; // USD
+  const amount = 5;
   const amountInCents = amount * 100;
 
   const handleSubmit = async (event) => {
@@ -72,14 +71,14 @@ const CheckOutPage = () => {
       setSuccess("Payment successful! Contact request submitted.");
       try {
         const res = await axiosSecure.post("/contact-request", {
-          biodataId: id,
+          biodataId: biodata.biodataId,
           userEmail: user?.email,
           status: "pending",
           paymentId: paymentIntent.id,
-          requestedName:biodata.name,
-          requesterName:user?.displayName,
-          mobile:biodata.mobileNumber,
-          requestedEmail:biodata.email,
+          requestedName: biodata.name,
+          requesterName: user?.displayName,
+          mobile: biodata.mobileNumber,
+          requestedEmail: biodata.email,
         });
 
         if (res.data.insertedId) {
@@ -92,15 +91,15 @@ const CheckOutPage = () => {
           toast.error("Something went wrong. Try again later.");
         }
       }
-  setTimeout(() => {
-          setIsSuccess(true);
-  }, 2000);
+      setTimeout(() => {
+        setIsSuccess(true);
+      }, 1000);
     }
     setLoading(false);
   };
 
   if (isPending)
-    return <div className="text-center py-10">Loading biodata...</div>;
+    return <div className="text-center py-10">Loading Payment</div>;
 
   if (isSuccess) {
     return <PaymentSuccess />;
@@ -121,7 +120,18 @@ const CheckOutPage = () => {
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Biodata ID
+            Biodata ID 
+          </label>
+            <input
+            type="text"
+            value={biodata?.biodataId || ""}
+            readOnly
+            className="w-full px-4 py-2 border rounded-lg bg-gray-100 text-gray-700 cursor-not-allowed"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Payment ID
           </label>
           <input
             type="text"

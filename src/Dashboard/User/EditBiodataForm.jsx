@@ -1,11 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import useAuth from "../../Hooks/useAuth";
-import axios from "axios";
 import useAxiosSecret from "../../Hooks/useAxiosSecret";
 import toast, { Toaster } from "react-hot-toast";
+import { useQuery } from "@tanstack/react-query";
 
 const divisions = [
   "Dhaka",
@@ -57,27 +57,74 @@ const EditBiodataForm = () => {
   const axiosSecret = useAxiosSecret();
   const [dob, setDob] = useState(null);
 
-  const handleFormSubmit = (data) => {
+
+   const { data: biodataExist = {} } = useQuery({
+    queryKey: ["biodataExists"],
+    queryFn: async () => {
+      const res = await axiosSecret.get(`/biodatas/${user?.email}`);
+      return res.data;
+    },
+  });
+
+  useEffect(() => {
+  if (biodataExist && biodataExist.name) {
+    reset({
+      name: biodataExist.name,
+      age: biodataExist.age,
+      weight: biodataExist.weight,
+      height: biodataExist.height,
+      occupation: biodataExist.occupation,
+      race: biodataExist.race,
+      fatherName: biodataExist.fatherName,
+      motherName: biodataExist.motherName,
+      permanentDivision: biodataExist.permanentDivision,
+      presentDivision: biodataExist.presentDivision,
+      expectedPartnerHeight: biodataExist.expectedPartnerHeight,
+      expectedPartnerAge: biodataExist.expectedPartnerAge,
+      expectedPartnerWeight: biodataExist.expectedPartnerWeight,
+      email: biodataExist.email,
+      mobileNumber: biodataExist.mobileNumber,
+      biodataType: biodataExist.biodataType,
+      profileImage: biodataExist.profileImage,
+    });
+
+    // If dob is saved as a string, convert to Date object
+    setDob(new Date(biodataExist.dob));
+  }
+}, [biodataExist, reset]);
+
+
+
+  const handleFormSubmit = async (data) => {
     const fullData = {
       ...data,
       dob,
-      age: Number(data.age), // ✅ Force age to number
+      age: Number(data.age),
       weight: Number(data.weight),
       expectedPartnerAge: Number(data.expectedPartnerAge),
       expectedPartnerWeight: Number(data.expectedPartnerWeight),
     };
 
-    axiosSecret
-      .post("/biodatas", fullData)
-      .then(() => {
-        toast.success("Biodata Successfully Updated");
-      })
-      .catch((err) => console.log(err));
+    try {
+      if (biodataExist && biodataExist._id) {
+        // ✅ If biodata exists, update it
+        await axiosSecret.patch(`/biodata/${biodataExist._id}`, fullData);
+        toast.success("Biodata successfully updated");
+      } else {
+        // 🆕 If not exists, create new
+        await axiosSecret.post("/biodatas", fullData);
+        toast.success("Biodata successfully created");
+      }
 
-    reset();
-    setDob(null);
+      reset();
+      setDob(null);
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to save biodata");
+    }
   };
 
+ 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 bg-white rounded-xl shadow-lg">
       <Toaster></Toaster>

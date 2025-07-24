@@ -22,7 +22,7 @@ const DetailsBiodata = () => {
   const premiumUser = currentUserBio?.isPremium;
   console.log(premiumUser);
 
-  const { data: contact = {}, isPending:isContactpending } = useQuery({
+  const { data: contact = {}, isPending: isContactpending } = useQuery({
     queryKey: ["contact", id],
     queryFn: async () => {
       const res = await axiosSecure.get(`/contact-request/approve/${id}`);
@@ -38,12 +38,11 @@ const DetailsBiodata = () => {
     },
   });
 
-
   const {
     data: biodata = {},
     isError,
     error,
-    isPending
+    isPending,
   } = useQuery({
     queryKey: ["biodata", id],
     queryFn: async () => {
@@ -51,6 +50,10 @@ const DetailsBiodata = () => {
       return res.data;
     },
   });
+
+  const handleRequestContact = () => {
+    navigate(`/checkout/${biodata._id}`);
+  };
 
   // ✅ Fetch current user's favourites to prevent duplicates
   const { data: favourites = [], refetch: refetchFavourites } = useQuery({
@@ -106,16 +109,18 @@ const DetailsBiodata = () => {
     email,
     _id,
     isPremium,
-    biodataId
+    biodataId,
   } = biodata;
-
-  console.log(biodata);
 
   const formattedDob = new Date(dob).toLocaleDateString();
 
   // ✅ Prevent duplicate add
-  const isAlreadyFavourite = favourites?.some((fav) => fav.biodataId === biodataId);
-  const isPaymentDone = contactsRequest?.some((req) => req.biodataId === _id);
+  const isAlreadyFavourite = favourites?.some(
+    (fav) => fav.biodataId === biodataId
+  );
+  const isPaymentDone = contactsRequest?.some(
+    (req) => req.biodataId === biodataId
+  );
   console.log(isPaymentDone);
 
   const handleAddToFavourites = async () => {
@@ -141,10 +146,6 @@ const DetailsBiodata = () => {
     }
   };
 
-  const handleRequestContact = () => {
-    navigate(`/checkout/${_id}`);
-  };
-
   // const isPremiumUser = user?.role === "premium";
 
   return (
@@ -161,7 +162,7 @@ const DetailsBiodata = () => {
           <h2 className="text-3xl font-bold text-gray-800 flex items-center gap-2">
             <User className="text-indigo-600" />
             {name || "No Name"}{" "}
-            <span className="text-gray-500 text-xl">#{id.slice(-5)}</span>
+            <span className="text-gray-500 text-xl">#{biodataId}</span>
           </h2>
           <p className="text-lg text-gray-600 mt-1 flex items-center">
             <BadgeCheck className="inline w-5 h-5 text-green-500 mr-1" />

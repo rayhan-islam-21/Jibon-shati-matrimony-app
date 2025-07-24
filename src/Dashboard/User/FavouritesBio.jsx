@@ -59,7 +59,7 @@ const FavouritesBio = () => {
           </thead>
           <tbody className="text-sm text-gray-700">
             {favourites.map((bio) => (
-              <tr key={bio._id}  className="hover:bg-gray-50 border-t border-gray-100">
+              <tr key={bio._id}  className="hover:bg-gray-50  border-t border-gray-100">
                 <td className="px-4 py-3">{bio.name}</td>
                 <td className="px-4 py-3">{bio.biodataId}</td>
                 <td className="px-4 py-3">{bio.permanentAddress}</td>

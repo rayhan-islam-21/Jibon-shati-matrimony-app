@@ -28,7 +28,7 @@ const ViewBiodata = () => {
       return await axiosSecret.post(`/premium-request/${email}`, {
         email: user?.email,
         name: user?.displayName,
-        biodataId: biodata?._id,
+        biodataId: biodata?.biodataId,
         status: "pending",
       });
     },
