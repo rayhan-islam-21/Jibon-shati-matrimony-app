@@ -3,7 +3,7 @@ import { Link } from "react-router";
 const NoBiodata = () => {
   return (
     <Link to="/dashboard/edit-biodata">
-      <div className="flex flex-col items-center justify-center py-20">
+      <div className="flex flex-col h-screen bg-white/95 rounded-2xl items-center justify-center py-20">
         <svg
           className="w-24 h-24 text-gray-400 mb-6"
           fill="none"

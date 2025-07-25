@@ -39,7 +39,7 @@ const Biodatas = () => {
         </div>
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Filter Sidebar – wider in lg */}
-          <div className="w-full h-[800px] sticky top-[0%] flex bg-gradient-to-b from-purple-500 to-purple-700 lg:w-1/4 p-4 rounded-2xl shadow-md">
+          <div className="w-full lg:h-[800px] md:sticky md:top-[0%] flex bg-gradient-to-b from-purple-500 to-purple-700 lg:w-1/4 p-4 rounded-2xl shadow-md">
             <Filters filters={filters} setFilters={setFilters} />
           </div>
 

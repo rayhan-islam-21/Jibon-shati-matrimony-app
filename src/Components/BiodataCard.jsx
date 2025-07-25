@@ -9,7 +9,7 @@ const BiodataCard = ({ profile }) => {
       <img
         src={profile?.profileImage}
         alt="Profile"
-        className="w-full ring ring-purple-200 h-52 md:h-68 object-cover rounded-lg drop-shadow-zinc-300   mb-4"
+        className="w-full ring ring-purple-200 h-60 md:h-68 object-cover rounded-lg drop-shadow-zinc-300   mb-4"
       />
       <div className="space-y-2 text-gray-700">
         <p className="text-lg font-semibold text-white">

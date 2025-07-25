@@ -71,7 +71,7 @@ const ApprovedPremium = () => {
     );
 
   return (
-    <div className="md:p-6 p-3 bg-white rounded-lg shadow-md">
+    <div className="md:p-6 p-3 h-screen bg-white rounded-2xl shadow-md">
       <h2 className="text-2xl font-bold text-purple-600 mb-4">
         Premium Approval Requests
       </h2>

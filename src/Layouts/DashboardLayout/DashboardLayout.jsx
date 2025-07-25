@@ -18,6 +18,8 @@ import toast, { Toaster } from "react-hot-toast";
 import useAuth from "../../Hooks/useAuth";
 import useAxiosSecret from "../../Hooks/useAxiosSecret";
 import { useQuery } from "@tanstack/react-query";
+import { RiHistoryLine } from "react-icons/ri";
+
 
 const DashboardLayout = () => {
   const { user, logOut } = useAuth();
@@ -128,6 +130,13 @@ const DashboardLayout = () => {
         onClick={handleLinkClick}
       >
         <FaCheckCircle size={21} /> Approved Contact Request
+      </NavLink>
+      <NavLink
+        to="success-story"
+        className={linkClasses}
+        onClick={handleLinkClick}
+      >
+        <RiHistoryLine size={20} /> Success Story
       </NavLink>
       <NavLink to="/" className={linkClasses} onClick={handleLinkClick}>
         <FaHome /> Go Back to Home

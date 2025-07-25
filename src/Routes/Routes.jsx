@@ -25,6 +25,7 @@ import ApprovedPremium from "./../Dashboard/Admin/ApprovedPremium";
 import WelcomeAdmin from "../Dashboard/Admin/WelcomeAdmin";
 import WelcomeUser from "../Dashboard/User/WelcomeUser";
 import GotMarried from "../Dashboard/User/GotMarried";
+import SuccessStory from "../Dashboard/Admin/SuccessStory";
 
 const router = createBrowserRouter([
   {
@@ -130,6 +131,12 @@ const router = createBrowserRouter([
             <AdminDashboard></AdminDashboard>
           </AdminRoute>
         ),
+      },
+      {
+        path:"success-story",
+        element :<AdminRoute>
+          <SuccessStory></SuccessStory>
+        </AdminRoute>
       },
       {
         path: "aprove-contact-request",

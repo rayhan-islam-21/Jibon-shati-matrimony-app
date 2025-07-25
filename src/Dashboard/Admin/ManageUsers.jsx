@@ -89,7 +89,7 @@ const AllUsers = () => {
   const handleSearch = () => setQuery(searchText.trim());
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
+    <div className="p-6 max-w-6xl mx-auto bg-white rounded-2xl h-screen shadow-lg">
       <h2 className="text-2xl font-bold text-purple-600 mb-4 flex items-center gap-2">
         <FaUserShield />
         All Users

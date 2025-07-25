@@ -7,6 +7,7 @@ import HowitWorks from "../../Components/HowitsWorks";
 import Footer from "../../Components/Footer";
 import PremiumProfiles from "../../Components/PremiumProfiles";
 import SuccessCounterSection from "../../Components/SuccessCounterSection";
+import SuccessStories from "../../Components/SuccessStories";
 
 const MainLayouts = () => {
   const location = useLocation();
@@ -22,6 +23,7 @@ const MainLayouts = () => {
         {location.pathname === "/" &&  <PremiumProfiles></PremiumProfiles>}
         {location.pathname === "/" && <HowitWorks></HowitWorks>}
         {location.pathname === "/" && <SuccessCounterSection></SuccessCounterSection>}
+        {location.pathname === "/" && <SuccessStories></SuccessStories>}
       </main>
       <footer>
         <Footer></Footer>

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import useAxiosSecret from "./../../Hooks/useAxiosSecret";
 import { User, DollarSign, Users, ShieldCheck } from "lucide-react";
 import { FaUserShield,FaFemale } from "react-icons/fa";
+import DashboardPieChart from "./DashboardPieChart";
 
 const StatCard = ({ title, value, icon: Icon, color }) => (
   <div
@@ -91,7 +92,12 @@ const AdminDashboard = () => {
           icon={DollarSign}
           color="from-green-500 to-green-700"
         />
+        
       </div>
+      <div className="mt-16 max-w-7xl mx-auto">
+              <DashboardPieChart></DashboardPieChart>
+      </div>
+
     </div>
   );
 };

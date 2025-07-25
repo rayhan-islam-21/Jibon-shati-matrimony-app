@@ -38,15 +38,26 @@ const SuccessCounter = ({ stats }) => {
 
     })
 
+    const { data:succesStory =[]} = useQuery({
+    queryKey: ["success-stories"],
+    queryFn: async () => {
+      const res = await axiosSecure.get("/success-stories-count");
+      return res.data;
+    }
+    })
+
+    console.log(biodatas, succesStory);
+
 
   const totalBiodata = biodatas.length;
   const totalMale = biodatas.filter((profile)=>profile.biodataType === "Male").length;
   const totalFemale =  biodatas.filter((profile)=>profile.biodataType === "Female").length;
-  const totalMarriages = stats?.totalMarriages || 0;
+  const totalMarriages = succesStory.length || 0;
+  console.log(totalBiodata, totalMale, totalFemale, totalMarriages);
 
   return (
-    <section className="my-12 px-4 md:px-10 max-w-7xl mx-auto">
-      <h2 className="text-2xl md:text-4xl flex items-center gap-2 font-bold text-center mb-10 text-purple-800">
+    <section className="my-12 max-w-7xl mx-auto">
+      <h2 className="text-2xl md:text-4xl flex items-center  gap-2 font-bold text-center mb-10 text-purple-800">
       <span className="p-3 bg-white/70 rounded-full"> <Users  size={30} /></span> Our Success in Numbers  
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

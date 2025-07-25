@@ -19,7 +19,8 @@ const PremiumProfiles = () => {
     },
   });
 
-  const premiumUsers = premium.filter((profile) => profile.isPremium);
+  const premiumUsersData = premium.filter((profile) => profile.isPremium);
+  const premiumUsers = premiumUsersData.slice(0, 6);
 
   const sortedProfiles = useMemo(() => {
     return [...premiumUsers].sort((a, b) =>
