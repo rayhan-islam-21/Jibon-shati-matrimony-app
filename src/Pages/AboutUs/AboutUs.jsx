@@ -3,7 +3,7 @@ import { FaHeart } from "react-icons/fa";
 
 const AboutUs = () => {
   return (
-    <section className="min-h-screen bg-white py-12 px-4 md:px-8 lg:px-16">
+    <section className="min-h-screen bg-white/90 rounded-2xl py-12 px-4 md:px-8 lg:px-16">
       <div className="max-w-5xl mx-auto text-center">
         <div className="flex justify-center items-center mb-4 text-purple-600 text-4xl">
           <FaHeart />

@@ -43,7 +43,7 @@ const FavouritesBio = () => {
   if (isLoading) return <p className="text-center mt-5 text-lg">Loading...</p>;
 
   return (
-    <div className="md:p-6 p-3 bg-white rounded-lg shadow-md">
+    <div className="md:p-6 p-3 bg-white h-screen rounded-lg shadow-md">
       <h2 className="text-2xl font-bold text-purple-600 mb-4">My Favourites Biodata</h2>
 
       <div className="overflow-x-auto">

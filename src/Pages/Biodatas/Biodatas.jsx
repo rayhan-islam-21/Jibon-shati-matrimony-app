@@ -26,8 +26,8 @@ const Biodatas = () => {
 
 
   return (
-    <div className="min-h-screen  py-8 ">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen px-6  py-8 ">
+      <div className=" w-8xl mx-auto">
         {/* Page Title */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-gray-800">
@@ -39,12 +39,12 @@ const Biodatas = () => {
         </div>
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Filter Sidebar – wider in lg */}
-          <div className="w-full h-96 flex bg-white lg:w-1/4 p-6 rounded-2xl shadow-md">
+          <div className="w-full h-[800px] sticky top-[0%] flex bg-gradient-to-b from-purple-500 to-purple-700 lg:w-1/4 p-4 rounded-2xl shadow-md">
             <Filters filters={filters} setFilters={setFilters} />
           </div>
 
           {/* Biodata Cards – updated to 2/3 width */}
-          <div className="w-full lg:w-2/3">
+          <div className="w-full lg:w-4/5">
             {isLoading ? (
               <div className="flex justify-center items-center h-64">
                 <p className="text-gray-500 text-lg">Loading biodatas...</p>
@@ -53,7 +53,7 @@ const Biodatas = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {biodatas.length > 0 ? (
                   biodatas.map((biodata) => (
-                    <BiodataCard key={biodata._id} data={biodata} />
+                    <BiodataCard key={biodata._id} profile={biodata} />
                   ))
                 ) : (
                   <div className="col-span-full h-96 flex justify-center items-center  text-red-500 p-3 text-center text-3xl font-bold italic">

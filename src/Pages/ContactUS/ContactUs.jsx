@@ -3,7 +3,7 @@ import { FaPhoneAlt, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa";
 
 const ContactUs = () => {
   return (
-    <section className="bg-white min-h-screen py-12 px-4 md:px-8 lg:px-16">
+    <section className="bg-white/90 rounded-2xl min-h-screen py-12 px-4 md:px-8 lg:px-16">
       <div className="max-w-5xl mx-auto">
         <h2 className="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-6">
           Contact <span className="text-purple-600">Us</span>

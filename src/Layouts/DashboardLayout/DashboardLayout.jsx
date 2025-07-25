@@ -11,6 +11,7 @@ import {
   FaHome,
   FaUsers,
   FaCheckCircle,
+  FaMarker,
 } from "react-icons/fa";
 import { RiAdminFill } from "react-icons/ri";
 import toast, { Toaster } from "react-hot-toast";
@@ -77,6 +78,13 @@ const DashboardLayout = () => {
         onClick={handleLinkClick}
       >
         <FaEnvelope /> My Contact Request
+      </NavLink>
+      <NavLink
+        to="got-married"
+        className={linkClasses}
+        onClick={handleLinkClick}
+      >
+        <FaMarker></FaMarker> Got Married
       </NavLink>
       <NavLink
         to="favourite-biodata"
@@ -188,7 +196,7 @@ const DashboardLayout = () => {
         </header>
 
         {/* Page Content */}
-        <main className="md:p-6 p-3">
+        <main className="md:p-6 p-3 bg-gradient-to-r from-purple-200 via-sky-300 to-purple-200">
           <Toaster />
           <Outlet></Outlet>
         </main>

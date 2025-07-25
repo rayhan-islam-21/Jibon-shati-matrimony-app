@@ -5,6 +5,8 @@ import Navbar from "./../../Components/Navbar";
 import Banner from "../../Components/Banner";
 import HowitWorks from "../../Components/HowitsWorks";
 import Footer from "../../Components/Footer";
+import PremiumProfiles from "../../Components/PremiumProfiles";
+import SuccessCounterSection from "../../Components/SuccessCounterSection";
 
 const MainLayouts = () => {
   const location = useLocation();
@@ -15,9 +17,11 @@ const MainLayouts = () => {
         <Navbar></Navbar>
         {location.pathname === "/" && <Banner></Banner>}
       </header>
-      <main className="p-3">
+      <main className="p-3  mx-auto bg-gradient-to-b from-purple-100 via-sky-200 to-purple-50 min-h-screen">
         <Outlet />
+        {location.pathname === "/" &&  <PremiumProfiles></PremiumProfiles>}
         {location.pathname === "/" && <HowitWorks></HowitWorks>}
+        {location.pathname === "/" && <SuccessCounterSection></SuccessCounterSection>}
       </main>
       <footer>
         <Footer></Footer>

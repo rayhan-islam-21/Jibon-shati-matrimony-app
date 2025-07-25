@@ -1,56 +1,90 @@
-import React from 'react';
-import { FaUserPlus, FaSearch, FaComments, FaHeart } from 'react-icons/fa';
+import React from "react";
+import { FaUserPlus, FaSearch, FaHeart } from "react-icons/fa";
+import { MdConnectWithoutContact } from "react-icons/md";
+import { Network } from "lucide-react";
 
 const steps = [
   {
-    icon: <FaUserPlus className="text-purple-600 w-12 h-12 mx-auto mb-4" />,
-    title: 'Create Your Profile',
+    icon: FaUserPlus,
+    title: "Create Your Profile",
     description:
-      'Sign up and build your detailed biodata to showcase your personality and preferences.',
+      "Sign up and build your detailed biodata to showcase your personality and preferences.",
+    color: "from-purple-500 to-purple-700",
   },
   {
-    icon: <FaSearch className="text-purple-600 w-12 h-12 mx-auto mb-4" />,
-    title: 'Search Matches',
+    icon: FaSearch,
+    title: "Search Matches",
     description:
-      'Explore profiles filtered by your preferred criteria like age, location, and more.',
+      "Explore profiles filtered by your preferred criteria like age, location, and more.",
+    color: "from-blue-500 to-blue-700",
   },
   {
-    icon: <FaComments className="text-purple-600 w-12 h-12 mx-auto mb-4" />,
-    title: 'Connect & Chat',
+    icon: MdConnectWithoutContact,
+    title: "Send Contact Requests",
     description:
-      'Send messages and interact securely with your potential life partners.',
+      "Send contact requests and interact securely with your potential life partners.",
+    color: "from-green-500 to-green-700",
   },
   {
-    icon: <FaHeart className="text-purple-600 w-12 h-12 mx-auto mb-4" />,
-    title: 'Find Your Match',
+    icon: FaHeart,
+    title: "Find Your Match",
     description:
-      'Meet your perfect match and start your journey towards a happy married life.',
+      "Meet your perfect match and start your journey towards a happy married life.",
+    color: "from-pink-500 to-pink-700",
   },
 ];
 
-const HowitWorks = () => {
+const HowItWorks = () => {
   return (
-    <section className="max-w-6xl mx-auto px-4 py-12 bg-white rounded-lg  mt-12">
-      <h2 className="text-3xl font-semibold text-center text-gray-800 mb-10">
-        How It Works
+    <section className="max-w-6xl mx-auto px-4 py-16">
+      <h2 className="md:text-4xl text-3xl font-bold text-center text-purple-600 flex items-center justify-center gap-2 mb-4 md:mb-16">
+        <Network size={32} /> How It Works
       </h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-        {steps.map((step, index) => (
-          <div
-            key={index}
-            className="text-center p-6 border border-black/10 rounded-lg hover:shadow-lg transition-shadow duration-300"
-          >
-            {step.icon}
-            <h3 className="text-xl font-semibold mb-2 text-gray-700">
-              {step.title}
-            </h3>
-            <p className="text-gray-600 text-sm">{step.description}</p>
-          </div>
-        ))}
+      <div className="relative">
+        {/* Vertical line */}
+        <div className="absolute left-1/2 hidden md:flex transform -translate-x-1/2 h-full border-l-4 border-purple-400 z-0"></div>
+
+        <div className="space-y-3 relative z-10">
+          {steps.map((step, index) => {
+            const Icon = step.icon;
+            const isLeft = index % 2 === 0;
+
+            return (
+              <div
+                key={index}
+                className={`md:flex md:items-center ${
+                  isLeft ? "md:justify-start" : "md:justify-end"
+                }`}
+              >
+                <div
+                  className={`relative md:w-1/2 px-6 py-4`}
+                  style={{
+                    order: isLeft ? 1 : 2,
+                  }}
+                >
+                  <div
+                    className={`bg-gradient-to-br ${step.color} text-white rounded-2xl shadow-lg p-6 transition-transform hover:scale-[1.02]`}
+                  >
+                    <div className="mb-3">
+                      <Icon size={32} />
+                    </div>
+                    <h3 className="text-xl font-semibold mb-2">{step.title}</h3>
+                    <p className="text-sm">{step.description}</p>
+                  </div>
+                </div>
+
+                {/* Dot */}
+                <div className="hidden md:flex items-center justify-center w-10 h-10 rounded-full bg-purple-500 border-4 border-white absolute left-1/2 transform -translate-x-1/2 z-20">
+                  <span className="text-white font-semibold text-sm">{index + 1}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
 };
 
-export default HowitWorks;
+export default HowItWorks;

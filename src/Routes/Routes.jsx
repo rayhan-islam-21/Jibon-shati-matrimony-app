@@ -24,6 +24,7 @@ import ApprovedContactRequest from "./../Dashboard/Admin/ApprovedContactRequest"
 import ApprovedPremium from "./../Dashboard/Admin/ApprovedPremium";
 import WelcomeAdmin from "../Dashboard/Admin/WelcomeAdmin";
 import WelcomeUser from "../Dashboard/User/WelcomeUser";
+import GotMarried from "../Dashboard/User/GotMarried";
 
 const router = createBrowserRouter([
   {
@@ -91,6 +92,10 @@ const router = createBrowserRouter([
       {
         path: "my-contact-request",
         Component: MyContactRequest,
+      },
+      {
+        path: "got-married",
+        Component: GotMarried,
       },
     ],
   },
