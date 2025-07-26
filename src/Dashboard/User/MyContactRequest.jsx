@@ -25,18 +25,6 @@ const MyContactRequest = () => {
     },
   });
 
-  console.log(contactRequests);
-
-// const { data: biodatas = [] } = useQuery({
-//      queryKey: ["biodatas"],
-//    queryFn: async () => {
-//      const res = await axiosSecure.get(`/biodata/${selectedBiodataId}`);
-//      return res.data;
-//     },
-//   });
-
-//   console.log(biodatas);
-
 
   const handleOpenModal = (id, biodataId) => {
   setSelectedId(id);

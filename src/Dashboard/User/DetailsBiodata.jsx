@@ -13,6 +13,7 @@ const DetailsBiodata = () => {
 
   const { data: currentUserBio = {}, isLoading } = useQuery({
     queryKey: ["biodatas", user?.email],
+     enabled: !!user?.email, 
     queryFn: async () => {
       const res = await axiosSecure.get(`/biodatas/${user?.email}`);
       return res.data;
@@ -24,6 +25,7 @@ const DetailsBiodata = () => {
 
   const { data: contact = {}, isPending: isContactpending } = useQuery({
     queryKey: ["contact", id],
+    enabled: !!user?.email && !!id,
     queryFn: async () => {
       const res = await axiosSecure.get(`/contact-request/approve/${id}`);
       return res.data;
@@ -32,6 +34,7 @@ const DetailsBiodata = () => {
 
   const { data: contactsRequest = [] } = useQuery({
     queryKey: ["contact", user?.email],
+     enabled: !!user?.email, 
     queryFn: async () => {
       const res = await axiosSecure.get(`/contact-request/${user?.email}`);
       return res.data;
@@ -45,6 +48,8 @@ const DetailsBiodata = () => {
     isPending,
   } = useQuery({
     queryKey: ["biodata", id],
+    enabled: !!user?.email && !!id,
+
     queryFn: async () => {
       const res = await axiosSecure.get(`biodata/${id}`);
       return res.data;
@@ -58,6 +63,7 @@ const DetailsBiodata = () => {
   // ✅ Fetch current user's favourites to prevent duplicates
   const { data: favourites = [], refetch: refetchFavourites } = useQuery({
     queryKey: ["favourites", user?.email],
+    
     queryFn: async () => {
       const res = await axiosSecure.get(`/favourites/${user?.email}`);
       return res.data;
@@ -71,23 +77,16 @@ const DetailsBiodata = () => {
       </p>
     );
   }
-  if (isContactpending) {
-    return (
-      <p className="text-center text-lg h-screen justify-center flex items-center">
-        Loading biodata...
-      </p>
-    );
-  }
-  if (isLoading)
-    return (
-      <p className="text-center text-lg h-screen justify-center flex items-center">
-        Loading biodata...
-      </p>
-    );
-  if (isError)
-    return (
-      <p className="text-center text-red-500 mt-10">Error: {error.message}</p>
-    );
+  const isPageLoading = isPending || isLoading || isContactpending;
+
+if (isPageLoading) {
+  return (
+    <p className="text-center text-lg h-screen justify-center flex items-center">
+      Loading biodata...
+    </p>
+  );
+}
+
 
   const {
     name,

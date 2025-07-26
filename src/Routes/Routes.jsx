@@ -11,7 +11,6 @@ import Biodatas from "../Pages/Biodatas/Biodatas";
 import EditBiodataForm from "./../Dashboard/User/EditBiodataForm";
 import ViewBiodata from "../Dashboard/User/ViewBiodata";
 import FavouritesBio from "./../Dashboard/User/FavouritesBio";
-import { Component } from "react";
 import MyContactRequest from "../Dashboard/User/MyContactRequest";
 import PrivateRoutes from "../Pages/Private/PrivateRoutes";
 import ManageUsers from "../Dashboard/Admin/ManageUsers";

@@ -3,16 +3,17 @@ import useAuth from './../../Hooks/useAuth';
 import { useQuery } from "@tanstack/react-query";
 import useAxiosSecret from "../../Hooks/useAxiosSecret";
 import Unauthorized from './../../Pages/Private/Unauthorized';
+import ContactUs from './../../Pages/ContactUS/ContactUs';
 
 const AdminRoute = ({ children }) => {
   const { user,loading, isLoading } = useAuth();
   const axiosSecure = useAxiosSecret();
 
-  const { data: users = [], isLoading: isUsersLoading } = useQuery({
+  const { data: userRole, isLoading: isUsersLoading } = useQuery({
     queryKey: ["users"],
     queryFn: async () => {
-      const res = await axiosSecure.get("/users");
-      return res.data;
+      const res = await axiosSecure.get(`/users/role/${user?.email}`);
+      return res.data.role;
     },
     enabled: !!user?.email,
   });
@@ -31,10 +32,9 @@ const AdminRoute = ({ children }) => {
  
 
 
-  const filteredUser = users.find(u => u.email === user.email);
+  console.log(userRole)
 
-
-  if (!filteredUser || filteredUser.role !== "admin") {
+  if (!userRole === "admin") {
     return <div className="h-screen flex justify-center items-center">
         <Unauthorized></Unauthorized>
     </div>;

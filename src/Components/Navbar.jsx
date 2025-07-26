@@ -4,11 +4,29 @@ import { FaHeart, FaBars, FaTimes } from "react-icons/fa";
 import useAuth from "./../Hooks/useAuth";
 import toast from "react-hot-toast";
 import useUserRole from "../Hooks/useUserRole";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import useAxiosSecret from "../Hooks/useAxiosSecret";
 
 const Navbar = () => {
   const { user, logOut, loading } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-  const { role, isLoading: roleLoading } = useUserRole(user?.email);
+  const axiosSecure = useAxiosSecret()
+  // const { role, isLoading: roleLoading } = useUserRole(user?.email);
+
+
+
+  const {data:userData,isLoading} = useQuery({
+    queryKey:['user',user?.email],
+    queryFn: async ()=>{
+      const res = await axiosSecure.get(`/users/role/${user?.email}`);
+      console.log(res.data.role)
+      return res.data.role
+    }
+  })
+
+
+
+  console.log(userData)
   
 
   const handleToggle = () => setMenuOpen(!menuOpen);
@@ -52,7 +70,7 @@ const Navbar = () => {
         </div>
       ) : user ? (
         <>
-          {!roleLoading && role === "admin" && (
+          {!isLoading && userData === "admin" && (
             <NavLink
               to="/admin-dashboard"
               onClick={() => setMenuOpen(false)}
@@ -68,7 +86,7 @@ const Navbar = () => {
             </NavLink>
           )}
 
-          {!roleLoading && role === "user" && (
+          {!isLoading && userData === "user" && (
             <NavLink
               to="/dashboard"
               onClick={() => setMenuOpen(false)}

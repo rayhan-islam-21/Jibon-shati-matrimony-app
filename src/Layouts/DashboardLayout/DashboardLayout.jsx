@@ -205,7 +205,7 @@ const DashboardLayout = () => {
         </header>
 
         {/* Page Content */}
-        <main className="md:p-6 p-3 bg-gradient-to-r from-purple-200 via-sky-300 to-purple-200">
+        <main className="md:p-6 min-h-screen p-3 bg-gradient-to-r from-purple-200 via-sky-300 to-purple-200">
           <Toaster />
           <Outlet></Outlet>
         </main>

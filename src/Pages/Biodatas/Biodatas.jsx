@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import Filters from "./../../Components/Filters";
 import BiodataCard from "./../../Components/BiodataCard";
 import useAxiosSecret from "./../../Hooks/useAxiosSecret";
+import { FaHeart } from 'react-icons/fa';
 
 const Biodatas = () => {
   const axiosSecure = useAxiosSecret();
@@ -30,10 +31,10 @@ const Biodatas = () => {
       <div className=" w-8xl mx-auto">
         {/* Page Title */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-800">
-            Find Your Perfect Match 💕
+          <h1 className=" text-2xl md:text-4xl flex items-center justify-center gap-2  font-bold text-purple-600">
+            Find Your Perfect Match <FaHeart></FaHeart>
           </h1>
-          <p className="text-gray-600 mt-2">
+          <p className="text-gray-600 text-sm md:text-lg mt-2">
             Filter and browse through top biodatas
           </p>
         </div>

@@ -4,9 +4,9 @@ import AuthContext from '../Context/AuthContext';
 const useAuth = () => {
 
 
-    const useAuth = useContext(AuthContext)
+    const auth = useContext(AuthContext)
 
-    return useAuth;
+    return auth;
 };
 
 export default useAuth;

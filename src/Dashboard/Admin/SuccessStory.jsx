@@ -21,7 +21,7 @@ const AdminSuccessStories = () => {
 
   return (
     <div className="p-6 h-screen bg-white rounded-2xl">
-      <h1 className="text-2xl font-bold mb-4">Success Stories</h1>
+      <h1 className="text-xl md:text-3xl font-bold mb-4 text-purple-600">Success Stories</h1>
       <div className="overflow-x-auto">
         <table className="min-w-full border border-gray-200 rounded-xl overflow-hidden">
           <thead className="bg-purple-100 text-purple-800">

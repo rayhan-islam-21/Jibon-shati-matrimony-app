@@ -12,15 +12,17 @@ const PremiumProfiles = () => {
   const { user } = useAuth();
 
   const { data: premium = [], isPending } = useQuery({
-    queryKey: ["premium-profiles"],
+    queryKey: ["premium-profiles",user?.email],
     queryFn: async () => {
-      const res = await axiosSecure.get("/biodatas");
+      
+      const res = await axiosSecure.get("/premium-section");
       return res.data;
     },
   });
 
   const premiumUsersData = premium.filter((profile) => profile.isPremium);
   const premiumUsers = premiumUsersData.slice(0, 6);
+  console.log(premiumUsers)
 
   const sortedProfiles = useMemo(() => {
     return [...premiumUsers].sort((a, b) =>
@@ -28,11 +30,13 @@ const PremiumProfiles = () => {
     );
   }, [premiumUsers, sortOrder]);
 
+  console.log(sortedProfiles)
+
   const handleViewProfile = (id) => {
     if (user) {
       navigate(`/biodata/${id}`);
     } else {
-      navigate("/login");
+      navigate("/auth/login");
     }
   };
 

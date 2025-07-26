@@ -59,7 +59,7 @@ const EditBiodataForm = () => {
 
 
    const { data: biodataExist = {} } = useQuery({
-    queryKey: ["biodataExists"],
+    queryKey: ["biodataExists",user?.email],
     queryFn: async () => {
       const res = await axiosSecret.get(`/biodatas/${user?.email}`);
       return res.data;

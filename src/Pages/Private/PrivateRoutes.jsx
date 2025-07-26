@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Navigate, useLocation } from "react-router";
 import useAuth from "./../../Hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
@@ -10,11 +10,12 @@ const PrivateRoutes = ({ children }) => {
   const location = useLocation();
   const axiosSecure = useAxiosSecret();
 
-  const { data: users = [], isLoading: isUsersLoading } = useQuery({
-    queryKey: ["users"],
+
+  const { data: users, isLoading: isUsersLoading } = useQuery({
+    queryKey: ["users",user?.email],
     queryFn: async () => {
-      const res = await axiosSecure.get("/users");
-      return res.data;
+      const res = await axiosSecure.get(`/users/role/${user.email}`);
+      return res.data.role;
     },
     enabled: !!user?.email,
   });
@@ -29,13 +30,14 @@ const PrivateRoutes = ({ children }) => {
     return <Navigate to="/auth/login" state={{ from: location }} />;
   }
 
+  console.log(users)
+
   if (isUsersLoading) {
     return <p className="h-screen flex justify-center items-center">Loading...</p>;
   }
 
-  const filteredUser = users.find((u) => u.email === user?.email);
 
-  if (!filteredUser || filteredUser.role !== "user") {
+  if (users !== "user") {
     return (
       <div className="h-screen flex justify-center items-center">
         <Unauthorized />

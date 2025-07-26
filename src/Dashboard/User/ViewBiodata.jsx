@@ -14,11 +14,14 @@ const ViewBiodata = () => {
 
   // ✅ Fetch Biodata
   const { data: biodata, isLoading } = useQuery({
-    queryKey: ["biodata"],
+    queryKey: ["biodata",user],
+    enabled : !!user.email,
     queryFn: async () => {
       const res = await axiosSecret.get(`/biodatas/${user.email}`);
       return res.data;
+      
     },
+    
   });
 
   const isPremium = biodata?.isPremium;
