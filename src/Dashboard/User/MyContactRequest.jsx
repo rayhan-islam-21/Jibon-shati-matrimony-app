@@ -10,8 +10,6 @@ const MyContactRequest = () => {
 
   const [showModal, setShowModal] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
-  const [selectedBiodataId, setSelectedBiodataId] = useState(null);
-
 
   const {
     data: contactRequests = [],
@@ -25,28 +23,21 @@ const MyContactRequest = () => {
     },
   });
 
+  const handleOpenModal = (id) => {
+    setSelectedId(id);
+    setShowModal(true);
+  };
 
-  const handleOpenModal = (id, biodataId) => {
-  setSelectedId(id);
-  setSelectedBiodataId(biodataId);
-  setShowModal(true);
-};
-
-
- const handleConfirmDelete = async () => {
-  if (selectedId && selectedBiodataId) {
-    await axiosSecure.delete(`/contact-request/${selectedId}`);
-    await axiosSecure.patch(`/biodata/${selectedBiodataId}`, {
-      payment: "not-paid",
-    });
-    refetch();
-    setShowModal(false);
-    setSelectedId(null);
-    setSelectedBiodataId(null);
-    toast.success("Contact request deleted successfully");
-  }
-};
-
+  const handleConfirmDelete = async () => {
+    console.log(selectedId);
+    if (selectedId) {
+      await axiosSecure.delete(`/contact-request/${selectedId}`);
+      refetch();
+      setShowModal(false);
+      setSelectedId(null);
+      toast.success("Contact request deleted successfully");
+    }
+  };
 
   if (isPending) {
     return <div className="text-center mt-10 text-xl">Loading...</div>;
@@ -54,7 +45,7 @@ const MyContactRequest = () => {
 
   return (
     <div className="md:p-6 p-3 bg-white h-screen rounded-lg shadow-md">
-        <Toaster></Toaster>
+      <Toaster></Toaster>
       <h2 className="text-2xl font-bold text-purple-600 mb-4">
         My Contact Requests
       </h2>
@@ -73,13 +64,15 @@ const MyContactRequest = () => {
           </thead>
           <tbody className="text-sm text-gray-700">
             {contactRequests.map((request) => {
-            //   let biodata = getBiodataById(request.biodataId);
+              //   let biodata = getBiodataById(request.biodataId);
               return (
                 <tr
                   key={request._id}
                   className="hover:bg-gray-50 border-t border-gray-100"
                 >
-                  <td className="px-4 py-3">{request?.requestedName || "N/A"}</td>
+                  <td className="px-4 py-3">
+                    {request?.requestedName || "N/A"}
+                  </td>
                   <td className="px-4 py-3">{request.biodataId}</td>
                   <td className="px-4 py-3">
                     <span
@@ -103,12 +96,16 @@ const MyContactRequest = () => {
                       : "--"}
                   </td>
                   <td className="px-4 py-3">
-                 <button
-  onClick={() => handleOpenModal(request._id, request.biodataId)}
-  className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-md transition"
->
-  Delete
-</button>
+                    <button
+                      onClick={() => {
+                        handleOpenModal(request._id);
+                        console.log(request._id);
+                        console.log(selectedId);
+                      }}
+                      className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-md transition"
+                    >
+                      Delete
+                    </button>
                   </td>
                 </tr>
               );

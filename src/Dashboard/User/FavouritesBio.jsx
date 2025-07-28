@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import useAuth from '../../Hooks/useAuth';
-import useAxiosSecret from '../../Hooks/useAxiosSecret';
+import React, { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import useAuth from "../../Hooks/useAuth";
+import useAxiosSecret from "../../Hooks/useAxiosSecret";
+import toast from "react-hot-toast";
 
 const FavouritesBio = () => {
   const { user } = useAuth();
@@ -12,7 +13,7 @@ const FavouritesBio = () => {
   const [selectedBio, setSelectedBio] = useState(null); // For modal
 
   const { data: favourites = [], isLoading } = useQuery({
-    queryKey: ['favourites', userEmail],
+    queryKey: ["favourites", userEmail],
     queryFn: async () => {
       const res = await axiosSecure.get(`/favourites/${userEmail}`);
       return res.data;
@@ -25,7 +26,7 @@ const FavouritesBio = () => {
       return await axiosSecure.delete(`/favourites/${id}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['favourites', userEmail]);
+      queryClient.invalidateQueries(["favourites", userEmail]);
     },
   });
 
@@ -36,6 +37,7 @@ const FavouritesBio = () => {
   const confirmDelete = () => {
     if (selectedBio?._id) {
       deleteMutation.mutate(selectedBio._id);
+      toast.success("Deleted Successfully");
       setSelectedBio(null);
     }
   };
@@ -44,7 +46,9 @@ const FavouritesBio = () => {
 
   return (
     <div className="md:p-6 p-3 bg-white h-screen rounded-lg shadow-md">
-      <h2 className="text-2xl font-bold text-purple-600 mb-4">My Favourites Biodata</h2>
+      <h2 className="text-2xl font-bold text-purple-600 mb-4">
+        My Favourites Biodata
+      </h2>
 
       <div className="overflow-x-auto">
         <table className="min-w-full border border-gray-200 rounded-xl overflow-hidden">
@@ -52,14 +56,19 @@ const FavouritesBio = () => {
             <tr>
               <th className="px-4 py-3 text-left font-semibold">Name</th>
               <th className="px-4 py-3 text-left font-semibold">Biodata ID</th>
-              <th className="px-4 py-3 text-left font-semibold">Permanent Address</th>
+              <th className="px-4 py-3 text-left font-semibold">
+                Permanent Address
+              </th>
               <th className="px-4 py-3 text-left font-semibold">Occupation</th>
               <th className="px-6 py-3 text-left font-semibold">Action</th>
             </tr>
           </thead>
           <tbody className="text-sm text-gray-700">
             {favourites.map((bio) => (
-              <tr key={bio._id}  className="hover:bg-gray-50  border-t border-gray-100">
+              <tr
+                key={bio._id}
+                className="hover:bg-gray-50  border-t border-gray-100"
+              >
                 <td className="px-4 py-3">{bio.name}</td>
                 <td className="px-4 py-3">{bio.biodataId}</td>
                 <td className="px-4 py-3">{bio.permanentAddress}</td>
@@ -67,7 +76,7 @@ const FavouritesBio = () => {
                 <td className="px-6 py-4">
                   <button
                     onClick={() => handleDelete(bio)}
-                     className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-md transition"
+                    className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-md transition"
                   >
                     Delete
                   </button>
@@ -93,7 +102,7 @@ const FavouritesBio = () => {
               Confirm Deletion
             </h3>
             <p className="text-gray-600">
-              Are you sure you want to delete the biodata for{' '}
+              Are you sure you want to delete the biodata for{" "}
               <span className="font-bold">{selectedBio.name}</span>?
             </p>
             <div className="mt-6 flex justify-end space-x-3">

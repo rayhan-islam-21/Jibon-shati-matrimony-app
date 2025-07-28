@@ -20,8 +20,9 @@ const Navbar = () => {
     queryFn: async ()=>{
       const res = await axiosSecure.get(`/users/role/${user?.email}`);
       console.log(res.data.role)
-      return res.data.role
-    }
+      return res.data.role || null;
+    },
+     enabled: !!user?.email, //
   })
 
 

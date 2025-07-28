@@ -58,7 +58,7 @@ const EditBiodataForm = () => {
   const [dob, setDob] = useState(null);
 
 
-   const { data: biodataExist = {} } = useQuery({
+   const { data: biodataExist = {},refetch } = useQuery({
     queryKey: ["biodataExists",user?.email],
     queryFn: async () => {
       const res = await axiosSecret.get(`/biodatas/${user?.email}`);
@@ -115,7 +115,7 @@ const EditBiodataForm = () => {
         await axiosSecret.post("/biodatas", fullData);
         toast.success("Biodata successfully created");
       }
-
+      refetch()
       reset();
       setDob(null);
     } catch (err) {
