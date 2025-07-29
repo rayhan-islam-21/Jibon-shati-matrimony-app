@@ -58,7 +58,7 @@ const AllUsers = () => {
       toast.error("Failed to remove admin");
     }
   };
-  console.log(users);
+
 
   const approvedPremium = async (email) => {
     const res = await axiosSecure.patch(`/premium-request/${email}`, {
@@ -151,7 +151,6 @@ const AllUsers = () => {
                 const userHasPendingPremiumRequest = premiumRequests.some(
                   (p) => p.email === user.email && p.status === "pending"
                 );
-                console.log(userHasPendingPremiumRequest);
                 const userIsPremium =
                   user.role === "premium" ||
                   premiumRequests.some(
@@ -197,8 +196,6 @@ const AllUsers = () => {
                               (p) =>
                                 p.email === user.email && p.status === "pending"
                             );
-                            console.log(matchingRequest.biodataId);
-                            console.log(matchingRequest.email);
 
                             if (matchingRequest?.biodataId) {
                               makePremium(matchingRequest.biodataId,matchingRequest.email);

@@ -30,7 +30,6 @@ const PrivateRoutes = ({ children }) => {
     return <Navigate to="/auth/login" state={{ from: location }} />;
   }
 
-  console.log(users)
 
   if (isUsersLoading) {
     return <p className="h-screen flex justify-center items-center">Loading...</p>;

@@ -43,7 +43,6 @@ const GotMarried = () => {
   });
 
   const handlePartnerSelect = async (partnerId) => {
-    console.log(partnerId)
   if (!partnerId) return;
   try {
     const res = await axiosSecure.get(`/biodatass/${partnerId}`);
@@ -53,18 +52,13 @@ const GotMarried = () => {
   }
 };
 
-console.log(partnerGender)
 
   const isAlreadyMarried = married[0]?.status === "approved";
-  console.log(isAlreadyMarried);
-
   const approvedConatct = contactRequest.filter(
     (contact) => contact.status === "approved"
   );
-  console.log(approvedConatct);
 
   const contactedBioId = approvedConatct.map((contact) => contact.biodataId);
-  console.log(contactedBioId);
 
   const onSubmit = async (data) => {
     try {
@@ -80,7 +74,6 @@ console.log(partnerGender)
         rating,
         status: "approved",
       };
-      console.log(storyData);
       const postRes = await axiosSecure.post("/success-stories", storyData);
       if (postRes.data?.insertedId) {
         toast.success("Success story submitted!");

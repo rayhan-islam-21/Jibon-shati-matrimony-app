@@ -34,7 +34,6 @@ const Register = () => {
     await updateUser(data.name, data.photo);
 
     const currentUser = userCred.user;
-    console.log("User created:", currentUser);
     const res = await axiosSecure.get(`/users/${currentUser.email}`);
     const existingUser = res.data;
 

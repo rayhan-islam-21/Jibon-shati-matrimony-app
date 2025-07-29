@@ -14,7 +14,7 @@ const DashboardPieChart = () => {
     queryKey: ["dashboardStats"],
     queryFn: async () => {
       const res = await axiosSecure.get("/biodatas");
-      return res.data;
+      return res.data.data;
     }
   });
 

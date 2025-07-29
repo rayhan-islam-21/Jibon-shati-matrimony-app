@@ -22,7 +22,7 @@ const PremiumProfiles = () => {
 
   const premiumUsersData = premium.filter((profile) => profile.isPremium);
   const premiumUsers = premiumUsersData.slice(0, 6);
-  console.log(premiumUsers)
+
 
   const sortedProfiles = useMemo(() => {
     return [...premiumUsers].sort((a, b) =>
@@ -30,7 +30,6 @@ const PremiumProfiles = () => {
     );
   }, [premiumUsers, sortOrder]);
 
-  console.log(sortedProfiles)
 
   const handleViewProfile = (id) => {
     if (user) {

@@ -8,6 +8,7 @@ import Footer from "../../Components/Footer";
 import PremiumProfiles from "../../Components/PremiumProfiles";
 import SuccessCounterSection from "../../Components/SuccessCounterSection";
 import SuccessStories from "../../Components/SuccessStories";
+import { Helmet } from "react-helmet";
 
 const MainLayouts = () => {
   const location = useLocation();
@@ -15,6 +16,9 @@ const MainLayouts = () => {
   return (
     <>
       <header>
+        <Helmet>
+           <title>Jibon Shati</title>
+        </Helmet>
         <Navbar></Navbar>
         {location.pathname === "/" && <Banner></Banner>}
       </header>

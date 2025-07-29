@@ -19,15 +19,12 @@ const Navbar = () => {
     queryKey:['user',user?.email],
     queryFn: async ()=>{
       const res = await axiosSecure.get(`/users/role/${user?.email}`);
-      console.log(res.data.role)
       return res.data.role || null;
     },
      enabled: !!user?.email, //
   })
 
 
-
-  console.log(userData)
   
 
   const handleToggle = () => setMenuOpen(!menuOpen);
@@ -37,7 +34,7 @@ const Navbar = () => {
       .then(() => {
         toast.success("Logged Out!");
       })
-      .catch((err) => console.log(err));
+      .catch();
     setMenuOpen(false);
   };
 

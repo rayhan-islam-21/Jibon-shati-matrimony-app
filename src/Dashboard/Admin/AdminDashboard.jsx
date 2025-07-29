@@ -23,16 +23,17 @@ const AdminDashboard = () => {
   const axiosSecure = useAxiosSecret();
 
   const {
-    data: stats = [],
+    data: stats = {},
     isLoading,
     error,
   } = useQuery({
     queryKey: ["admin-dashboard-stats"],
     queryFn: async () => {
       const res = await axiosSecure.get("/biodatas");
-      return res.data;
+      return res.data.data;
     },
   });
+
 
   const { data: contactreq = [] } = useQuery({
     queryKey: ["total-revenue"],
@@ -54,7 +55,6 @@ const AdminDashboard = () => {
   ).length;
   const premiumBiodata = stats.filter((bio) => bio.isPremium === true).length;
   const totalRevenue = contactreq.filter((req) => req.paymentId).length * 5;
-
   return (
     <div className="p-6">
       <h2 className="text-3xl font-bold text-purple-700 flex items-center gap-1  mb-8">

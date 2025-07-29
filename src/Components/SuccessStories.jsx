@@ -37,7 +37,7 @@ const SuccessStories = () => {
           <span className="p-3 bg-white/70 rounded-full">
             <BsChatLeftHeartFill size={24} className="text-purple-600" />
           </span>
-          <h2 className="text-4xl font-extrabold text-purple-700 tracking-tight">
+          <h2 className="text-2xl md:text-4xl font-extrabold text-purple-700 tracking-tight">
             Success Stories
           </h2>
         </div>

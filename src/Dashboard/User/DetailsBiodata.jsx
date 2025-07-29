@@ -13,7 +13,7 @@ const DetailsBiodata = () => {
 
   const { data: currentUserBio = {}, isLoading } = useQuery({
     queryKey: ["biodatas", user?.email],
-     enabled: !!user?.email, 
+    enabled: !!user?.email,
     queryFn: async () => {
       const res = await axiosSecure.get(`/biodatas/${user?.email}`);
       return res.data;
@@ -21,7 +21,6 @@ const DetailsBiodata = () => {
   });
 
   const premiumUser = currentUserBio?.isPremium;
-  console.log(premiumUser);
 
   const { data: contact = {}, isPending: isContactpending } = useQuery({
     queryKey: ["contact", id],
@@ -34,7 +33,7 @@ const DetailsBiodata = () => {
 
   const { data: contactsRequest = [] } = useQuery({
     queryKey: ["contact", user?.email],
-     enabled: !!user?.email, 
+    enabled: !!user?.email,
     queryFn: async () => {
       const res = await axiosSecure.get(`/contact-request/${user?.email}`);
       return res.data;
@@ -63,7 +62,7 @@ const DetailsBiodata = () => {
   // ✅ Fetch current user's favourites to prevent duplicates
   const { data: favourites = [], refetch: refetchFavourites } = useQuery({
     queryKey: ["favourites", user?.email],
-    
+
     queryFn: async () => {
       const res = await axiosSecure.get(`/favourites/${user?.email}`);
       return res.data;
@@ -79,14 +78,13 @@ const DetailsBiodata = () => {
   }
   const isPageLoading = isPending || isLoading || isContactpending;
 
-if (isPageLoading) {
-  return (
-    <p className="text-center text-lg h-screen justify-center flex items-center">
-      Loading biodata...
-    </p>
-  );
-}
-
+  if (isPageLoading) {
+    return (
+      <p className="text-center text-lg h-screen justify-center flex items-center">
+        Loading biodata...
+      </p>
+    );
+  }
 
   const {
     name,
@@ -120,7 +118,6 @@ if (isPageLoading) {
   const isPaymentDone = contactsRequest?.some(
     (req) => req.biodataId === biodataId
   );
-  console.log(isPaymentDone);
 
   const handleAddToFavourites = async () => {
     if (isAlreadyFavourite) {
@@ -194,22 +191,25 @@ if (isPageLoading) {
             : "Add to Favourites"}
         </button>
 
-        <button
-          onClick={handleRequestContact}
-          disabled={isPaymentDone || user?.email === email}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg transition ${
-            isPaymentDone || user?.email === email
-              ? "bg-gray-200 text-gray-500 cursor-not-allowed"
-              : "bg-indigo-100 hover:bg-indigo-200 text-indigo-700"
-          }`}
-        >
-          <PhoneCall className="w-5 h-5" />
-          {user?.email === email
-            ? "Yourself"
-            : isPaymentDone
-            ? "Contact Requested"
-            : "Request Contact Info"}
-        </button>
+        {/* ✅ Only show request contact button if user is NOT premium */}
+        {!premiumUser && (
+          <button
+            onClick={handleRequestContact}
+            disabled={isPaymentDone || user?.email === email}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition ${
+              isPaymentDone || user?.email === email
+                ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+                : "bg-indigo-100 hover:bg-indigo-200 text-indigo-700"
+            }`}
+          >
+            <PhoneCall className="w-5 h-5" />
+            {user?.email === email
+              ? "Yourself"
+              : isPaymentDone
+              ? "Contact Requested"
+              : "Request Contact Info"}
+          </button>
+        )}
       </div>
 
       {/* Info Sections */}

@@ -4,10 +4,7 @@ import React from "react";
 import CountUp from "react-countup";
 import { FaUsers, FaMale, FaFemale, FaHeart } from "react-icons/fa";
 import useAxiosSecret from "../Hooks/useAxiosSecret";
-
-
-
-
+import useAuth from "../Hooks/useAuth";
 
 const StatCard = ({ title, value, icon: Icon, color }) => (
   <div
@@ -26,39 +23,43 @@ const StatCard = ({ title, value, icon: Icon, color }) => (
 );
 
 const SuccessCounter = ({ stats }) => {
+  const { user } = useAuth();
 
-    const axiosSecure = useAxiosSecret()
+  const axiosSecure = useAxiosSecret();
 
-    const {data: biodatas=[]} = useQuery({
+  const { data: biodata = [] } = useQuery({
     queryKey: ["stats"],
-    queryFn:async () => {
-        const res = await axiosSecure.get("/biodatas");
-        return res.data;
+    queryFn: async () => {
+      const res = await axiosSecure.get("/countersection");
+      return res.data;
     }
+  });
 
-    })
-
-    const { data:succesStory =[]} = useQuery({
+  const { data: succesStory = [] } = useQuery({
     queryKey: ["success-stories"],
     queryFn: async () => {
       const res = await axiosSecure.get("/success-stories-count");
       return res.data;
-    }
-    })
+    },
+  });
 
-    console.log(biodatas, succesStory);
-
-
-  const totalBiodata = biodatas.length;
-  const totalMale = biodatas.filter((profile)=>profile.biodataType === "Male").length;
-  const totalFemale =  biodatas.filter((profile)=>profile.biodataType === "Female").length;
+  const totalBiodata = biodata.length;
+  const totalMale = biodata.filter(
+    (profile) => profile.biodataType === "Male"
+  ).length;
+  const totalFemale = biodata.filter(
+    (profile) => profile.biodataType === "Female"
+  ).length;
   const totalMarriages = succesStory.length || 0;
-  console.log(totalBiodata, totalMale, totalFemale, totalMarriages);
 
   return (
     <section className="my-12 max-w-7xl mx-auto">
       <h2 className="text-2xl md:text-4xl flex items-center  gap-2 font-bold text-center mb-10 text-purple-800">
-      <span className="p-3 bg-white/70 rounded-full"> <Users  size={30} /></span> Our Success in Numbers  
+        <span className="p-3 bg-white/70 rounded-full">
+          {" "}
+          <Users size={30} />
+        </span>{" "}
+        Our Success in Numbers
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard

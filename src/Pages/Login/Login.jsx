@@ -32,8 +32,8 @@ const Login = () => {
         const loggedUser = result.user;
 
         try {
-          const res = await axiosSecure.get(`/users/${loggedUser.email}`);
-          const role = res.data?.role;
+          const res = await axiosSecure.get(`/users/role/${loggedUser?.email}`);
+          const role = res.data.role;
 
           setTimeout(() => {
             if (role === "admin") {
@@ -67,11 +67,9 @@ const Login = () => {
       .then(async (result) => {
         notify();
         const loggedUser = result.user;
-
         try {
-          const res = await axiosSecure.get(`/users/${loggedUser.email}`);
-          const role = res.data?.role;
-
+          const res = await axiosSecure.get(`/users/role/${loggedUser?.email}`);
+          const role = res.data.role;
           setTimeout(() => {
             if (role === "admin") {
               navigate("/admin-dashboard");

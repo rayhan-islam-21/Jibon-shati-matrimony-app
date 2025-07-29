@@ -57,9 +57,8 @@ const EditBiodataForm = () => {
   const axiosSecret = useAxiosSecret();
   const [dob, setDob] = useState(null);
 
-
-   const { data: biodataExist = {},refetch } = useQuery({
-    queryKey: ["biodataExists",user?.email],
+  const { data: biodataExist = {}, refetch } = useQuery({
+    queryKey: ["biodataExists", user?.email],
     queryFn: async () => {
       const res = await axiosSecret.get(`/biodatas/${user?.email}`);
       return res.data;
@@ -67,33 +66,31 @@ const EditBiodataForm = () => {
   });
 
   useEffect(() => {
-  if (biodataExist && biodataExist.name) {
-    reset({
-      name: biodataExist.name,
-      age: biodataExist.age,
-      weight: biodataExist.weight,
-      height: biodataExist.height,
-      occupation: biodataExist.occupation,
-      race: biodataExist.race,
-      fatherName: biodataExist.fatherName,
-      motherName: biodataExist.motherName,
-      permanentDivision: biodataExist.permanentDivision,
-      presentDivision: biodataExist.presentDivision,
-      expectedPartnerHeight: biodataExist.expectedPartnerHeight,
-      expectedPartnerAge: biodataExist.expectedPartnerAge,
-      expectedPartnerWeight: biodataExist.expectedPartnerWeight,
-      email: biodataExist.email,
-      mobileNumber: biodataExist.mobileNumber,
-      biodataType: biodataExist.biodataType,
-      profileImage: biodataExist.profileImage,
-    });
+    if (biodataExist && biodataExist.name) {
+      reset({
+        name: biodataExist.name,
+        age: biodataExist.age,
+        weight: biodataExist.weight,
+        height: biodataExist.height,
+        occupation: biodataExist.occupation,
+        race: biodataExist.race,
+        fatherName: biodataExist.fatherName,
+        motherName: biodataExist.motherName,
+        permanentDivision: biodataExist.permanentDivision,
+        presentDivision: biodataExist.presentDivision,
+        expectedPartnerHeight: biodataExist.expectedPartnerHeight,
+        expectedPartnerAge: biodataExist.expectedPartnerAge,
+        expectedPartnerWeight: biodataExist.expectedPartnerWeight,
+        email: biodataExist.email,
+        mobileNumber: biodataExist.mobileNumber,
+        biodataType: biodataExist.biodataType,
+        profileImage: biodataExist.profileImage,
+      });
 
-    // If dob is saved as a string, convert to Date object
-    setDob(new Date(biodataExist.dob));
-  }
-}, [biodataExist, reset]);
-
-
+      // If dob is saved as a string, convert to Date object
+      setDob(new Date(biodataExist.dob));
+    }
+  }, [biodataExist, reset]);
 
   const handleFormSubmit = async (data) => {
     const fullData = {
@@ -115,7 +112,7 @@ const EditBiodataForm = () => {
         await axiosSecret.post("/biodatas", fullData);
         toast.success("Biodata successfully created");
       }
-      refetch()
+      refetch();
       reset();
       setDob(null);
     } catch (err) {
@@ -124,7 +121,6 @@ const EditBiodataForm = () => {
     }
   };
 
- 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 bg-white rounded-xl shadow-lg">
       <Toaster></Toaster>
@@ -161,6 +157,7 @@ const EditBiodataForm = () => {
           <input
             type="text"
             {...register("name", { required: true })}
+            defaultValue={user?.displayName}
             className="input-field"
           />
           {errors.name && <p className="text-sm text-red-500">Required</p>}
@@ -171,6 +168,7 @@ const EditBiodataForm = () => {
           <input
             type="text"
             {...register("profileImage", { required: true })}
+            defaultValue={user?.photoURL}
             className="input-field"
           />
           {errors.profileImage && (
@@ -387,8 +385,13 @@ const EditBiodataForm = () => {
           <label className="block mb-1 font-semibold">Mobile Number</label>
           <input
             type="text"
-            {...register("mobileNumber", { required: true })}
+            {...register("mobileNumber", {
+              required: true,
+              maxLength: 11,
+              minLength: 11,
+            })}
             className="input-field"
+            max={11}
           />
           {errors.mobileNumber && (
             <p className="text-sm text-red-500">Required</p>

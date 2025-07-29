@@ -29,7 +29,6 @@ const MyContactRequest = () => {
   };
 
   const handleConfirmDelete = async () => {
-    console.log(selectedId);
     if (selectedId) {
       await axiosSecure.delete(`/contact-request/${selectedId}`);
       refetch();
@@ -99,8 +98,6 @@ const MyContactRequest = () => {
                     <button
                       onClick={() => {
                         handleOpenModal(request._id);
-                        console.log(request._id);
-                        console.log(selectedId);
                       }}
                       className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-md transition"
                     >

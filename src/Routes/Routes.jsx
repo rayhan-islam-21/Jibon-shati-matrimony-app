@@ -1,6 +1,5 @@
 import { createBrowserRouter } from "react-router";
 import MainLayouts from "./../Layouts/MainLayouts/MainLayouts";
-import Home from "../Pages/Home/Home";
 import AuthLayout from "./../Layouts/AuthLayouts/AuthLayout";
 import Login from "../Pages/Login/Login";
 import Register from "../Pages/Register/Register";
@@ -25,6 +24,8 @@ import WelcomeAdmin from "../Dashboard/Admin/WelcomeAdmin";
 import WelcomeUser from "../Dashboard/User/WelcomeUser";
 import GotMarried from "../Dashboard/User/GotMarried";
 import SuccessStory from "../Dashboard/Admin/SuccessStory";
+import { HomeIcon } from "lucide-react";
+import Home from './../Pages/Home/Home';
 
 const router = createBrowserRouter([
   {
@@ -33,7 +34,7 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        Component: Home,
+        element: <Home></Home>,
       },
       {
         path: "/about",
