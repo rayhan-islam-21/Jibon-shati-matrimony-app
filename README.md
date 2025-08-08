@@ -59,5 +59,12 @@ Jibon Shati is a modern full-stack matrimony platform built with the MERN stack.
 
 ---
 
+## 🛠️ Developer Notes
+
+- Jwt token is used in cookies wait and refresh if the token is not seen
+
+
+---
 
 Feel free to fork this project and modify it for your own matchmaking platform!
+"# Jibon-shati-matrimony-app" 
